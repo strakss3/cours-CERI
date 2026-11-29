@@ -6,6 +6,20 @@ public class ObjectToBeSent implements InterfaceForObjectMessage {
 	public String from;
 	public String dest;
 	
+	public ObjectToBeSent(Object object, String from) {
+		super();
+		this.object = object;
+		this.from = from;
+		this.dest = "";
+	}
+
+	public ObjectToBeSent(Object object, String from, String dest) {
+		super();
+		this.object = object;
+		this.from = from;
+		this.dest = dest;
+	}
+
 	@Override
 	public void display() {
 		System.out.println("ObjectToBeSent [object=" + object + ", from=" + from + ", dest=" + dest + "]");

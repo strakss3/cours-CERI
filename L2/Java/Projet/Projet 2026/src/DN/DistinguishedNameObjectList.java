@@ -24,13 +24,21 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 		return listDnl;
 	}
 	
-	public void removeFromName(String name) {
+	public void removeFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
-			if (get(i).dn.name == name) {
+			if (get(i).dn.code == code) {
 				remove(i);
 				break;
 			}
 		}
 	}
 
+	public DistinguishedNameObject getFromCode(String code) {
+		for(int i = 0 ; i < size() ; i++) {
+			if(get(i).dn.code == code) {
+				return get(i);
+			}
+		}
+		return null;
+	}
 }

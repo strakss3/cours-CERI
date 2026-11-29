@@ -21,4 +21,11 @@ public class DistinguishedNameObjectFactory {
 		return DistinguishedNameObjectFactory.DNOF;
 	}
 
+	public DistinguishedNameObject createDno(Object object, String name) {
+		return null;
+	}
+	
+	public DistinguishedNameObject getDnoFromCode(String code) {
+		return dnol.getFromCode(code);
+	}
 }
