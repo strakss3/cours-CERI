@@ -43,13 +43,11 @@ hashtable::hashtable(string filename1, string filename2) {
  * 2. Le resultat a retourner est la division modulo m de cette valeur
  */
 int hashtable::h(string s) {
-	long long k = 0;
-	long long p = 1;
-	for(unsigned char c : s) {
-		k = (k + c * p) % m;
-		p = (p * a) % m;
+	unsigned long long k = 0;
+	for (unsigned char c : s) {
+		k = k * a + c;
 	}
-	return (int)k;
+	return (int)(k % m);
 }
 
 /*
@@ -85,9 +83,9 @@ double hashtable::ecarttype() {
 void hashtable::stat() {
 	map<int,int>::iterator it;
 	for (it=hist.begin(); it!=hist.end(); ++it) {
-		cout << "Le nombre d'entrees contenant " << it->first << " elements est = " << it->second << endl;
+		cout << "Le nombre d'entrées contenant " << it->first << " éléments est = " << it->second << endl;
 	}
-	cout << "L'ecart type = " << ecarttype() << endl;
+	cout << "L'écart type = " << ecarttype() << endl;
 }
 
 /*
