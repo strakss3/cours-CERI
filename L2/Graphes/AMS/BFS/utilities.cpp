@@ -145,7 +145,7 @@ int cycle(int A[][N], int i, int j, int n) {
 	return d[j] + 1;
 }
 
-/* ----| A FAIRE !! |----
+/*
  * Objectif : Calcul de la circonférence du graphe
  * Si le graphe ne contient aucun cycle alors la circonference 
  * renvoyée doit être 0.
