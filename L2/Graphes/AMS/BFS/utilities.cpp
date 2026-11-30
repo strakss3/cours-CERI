@@ -128,34 +128,14 @@ int cycle(int A[][N], int i, int j, int n) {
 	if(A[i][j] == 0) return -1;
 	A[i][j] = 0;
 	int d[n];
-	for(int k = 0 ; k < n ; k++) d[k] = -1;
-	d[i] = 0;
-	queue<int> open;
-	open.push(i);
-	while(!open.empty()) {
-		int v = open.front();
-		for(int u = 0 ; u < n ; u++) {
-			if (A[v][u] == 0) continue;
-			if (d[u] != -1) continue;
-			d[u] = d[v] + 1;
-			open.push(u);
-		}
-		open.pop();
-	}
+	distances(A, i, n, d);
 	return d[j] + 1;
 }
 
-/*
- * Objectif : Calcul de la circonférence du graphe
- * Si le graphe ne contient aucun cycle alors la circonference 
- * renvoyée doit être 0.
- * - A : matrice d'adjacence du graphe
- * - n : nombre de sommets
- */
 void backtrack(int A[][N], int start, int current, int depth, int visited[], int &maximum, int n) {
 	for(int next = 0 ; next < n ; next++) {
 		if(A[current][next] == 0) continue;
-
+		
 		if(next == start) {
 			if(depth >= 3 && depth > maximum) {
 				maximum = depth;
@@ -169,10 +149,17 @@ void backtrack(int A[][N], int start, int current, int depth, int visited[], int
 	}
 }
 
+/*
+ * Objectif : Calcul de la circonférence du graphe
+ * Si le graphe ne contient aucun cycle alors la circonference 
+ * renvoyée doit être 0.
+ * - A : matrice d'adjacence du graphe
+ * - n : nombre de sommets
+ */
 int circonference(int A[][N], int n) {
 	int maximum = 0;
 	int visited[N];
-
+	
 	for(int start = 0; start < n; start++) {
 		for(int i = 0; i < n; i++) {
 			visited[i] = 0;
