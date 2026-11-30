@@ -6,7 +6,6 @@
 
 ```mermaid
 classDiagram
-direction RL
 
 %% + Public
 %% - Private
@@ -89,7 +88,6 @@ namespace Package DNO {
 
 ```mermaid
 classDiagram
-direction RL
 
 InterfaceEncodage <|-- cesar : implémente
 InterfaceEncodage <|-- vigenere : implémente
@@ -139,7 +137,6 @@ class MainServer {
 
 ```mermaid
 classDiagram
-direction RL
 
 ClientError --|> LoginError
 ClientError --|> SyntaxError

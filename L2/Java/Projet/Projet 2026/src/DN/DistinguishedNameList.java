@@ -22,5 +22,14 @@ public class DistinguishedNameList extends ArrayList<DistinguishedName> implemen
 		}
 		return -1;
 	}
+	
+	public int indexFromName(String name) {
+		for(int i = 0 ; i < size() ; i++) {
+			if(get(i).name == name) return i;
+		}
+		return -1;
+	}
+	
+	
 
 }

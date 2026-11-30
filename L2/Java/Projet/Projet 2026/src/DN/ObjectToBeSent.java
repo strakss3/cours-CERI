@@ -1,28 +1,47 @@
 package DN;
 
+import java.io.FileInputStream;
+import java.io.IOException;
+
 public class ObjectToBeSent implements InterfaceForObjectMessage {
 
 	public Object object;
 	public String from;
 	public String dest;
 	
-	public ObjectToBeSent(Object object, String from) {
+	public ObjectToBeSent() {
 		super();
-		this.object = object;
-		this.from = from;
+		this.object = null;
+		this.from = "";
 		this.dest = "";
 	}
-
-	public ObjectToBeSent(Object object, String from, String dest) {
-		super();
-		this.object = object;
-		this.from = from;
-		this.dest = dest;
+	
+	@Override
+	public String toString() {
+		return "object=" + object + ", from=" + from + ", dest=" + dest;
 	}
 
 	@Override
 	public void display() {
-		System.out.println("ObjectToBeSent [object=" + object + ", from=" + from + ", dest=" + dest + "]");
+		if (object instanceof String) {			
+			System.out.println(object);
+		}
+		else if (object instanceof FileInputStream) {
+			int c;
+			try {
+				while((c = ((FileInputStream)object).read()) != -1) {					
+					System.out.print((char)c);
+				}
+				System.out.println();
+			} catch (IOException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
+		}
+		else {
+			//throw error
+		}
+		
 	}
 	
 	@Override

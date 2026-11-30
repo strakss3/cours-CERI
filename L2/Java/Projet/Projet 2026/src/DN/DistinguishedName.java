@@ -10,5 +10,12 @@ public class DistinguishedName {
 		this.name = name;
 		this.code = code;
 	}
+
+	@Override
+	public String toString() {
+		return "name=" + name + ", code=" + code;
+	}
+	
+	
 	
 }

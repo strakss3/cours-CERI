@@ -24,6 +24,20 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 		return listDnl;
 	}
 	
+	public int indexFromCode(String code) {
+		for(int i = 0 ; i < size() ; i++) {
+			if(get(i).dn.code == code) return i;
+		}
+		return -1;
+	}
+	
+	public int indexFromName(String name) {
+		for(int i = 0 ; i < size() ; i++) {
+			if(get(i).dn.name == name) return i;
+		}
+		return -1;
+	}
+	
 	public void removeFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
 			if (get(i).dn.code == code) {
@@ -41,4 +55,6 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 		}
 		return null;
 	}
+	
+	
 }
