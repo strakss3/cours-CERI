@@ -3,20 +3,21 @@ package distinguishedname;
 import java.util.ArrayList;
 import java.util.Collection;
 
+@SuppressWarnings("serial")
 public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObject> {
 
-	public DistinguishedNameObjectList() {
+	DistinguishedNameObjectList() {
 	}
 
-	public DistinguishedNameObjectList(int initialCapacity) {
+	DistinguishedNameObjectList(int initialCapacity) {
 		super(initialCapacity);
 	}
 
-	public DistinguishedNameObjectList(Collection<? extends DistinguishedNameObject> c) {
+	DistinguishedNameObjectList(Collection<? extends DistinguishedNameObject> c) {
 		super(c);
 	}
 	
-	public ArrayList<DistinguishedName> generateDnl() {
+	ArrayList<DistinguishedName> generateDnl() {
 		ArrayList<DistinguishedName> listDnl = new ArrayList<DistinguishedName>();
 		for(int i = 0 ; i < size() ; i++) {
 			listDnl.add(get(i).dn);
@@ -26,21 +27,21 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 	
 	public int indexFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
-			if(get(i).dn.code == code) return i;
+			if(get(i).dn.code.equals(code)) return i;
 		}
 		return -1;
 	}
 	
 	public int indexFromName(String name) {
 		for(int i = 0 ; i < size() ; i++) {
-			if(get(i).dn.name == name) return i;
+			if(get(i).dn.name.equals(name)) return i;
 		}
 		return -1;
 	}
 	
 	public void removeFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
-			if (get(i).dn.code == code) {
+			if (get(i).dn.code.equals(code)) {
 				remove(i);
 				break;
 			}
@@ -49,12 +50,10 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 
 	public DistinguishedNameObject getFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
-			if(get(i).dn.code == code) {
+			if(get(i).dn.code.equals(code)) {
 				return get(i);
 			}
 		}
 		return null;
 	}
-	
-	
 }

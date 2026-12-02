@@ -1,15 +1,15 @@
 package distinguishedname;
 import java.io.Serializable;
 
+@SuppressWarnings("serial")
 public class DistinguishedNameObject implements Serializable {
 
 	public DistinguishedName dn;
-	public ObjectToBeSent object;
+	public InterfaceForObjectMessage object;
 
-	public DistinguishedNameObject(ObjectToBeSent object, String name, String code) {
-		super();
+	DistinguishedNameObject(Object object, String name, String code) {
 		this.dn = new DistinguishedName(name, code);
-		this.object = object;
+		this.object = (InterfaceForObjectMessage)object;
 	}
 
 	@Override

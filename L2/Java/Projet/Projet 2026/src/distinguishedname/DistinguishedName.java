@@ -1,12 +1,14 @@
 package distinguishedname;
 
-public class DistinguishedName {
+import java.io.Serializable;
+
+@SuppressWarnings("serial")
+public class DistinguishedName implements Serializable {
 
 	String name;
 	String code;
 	
-	public DistinguishedName(String name, String code) {
-		super();
+	DistinguishedName(String name, String code) {
 		this.name = name;
 		this.code = code;
 	}

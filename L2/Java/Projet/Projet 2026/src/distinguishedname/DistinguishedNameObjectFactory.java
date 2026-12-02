@@ -1,13 +1,16 @@
 package distinguishedname;
 
-import java.io.FileInputStream;
-import java.io.FileNotFoundException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import encryptionpackage.*;
 
 public class DistinguishedNameObjectFactory {
 
-	public static String USER_NAME;
+	private static String USER_NAME;
 	private static DistinguishedNameObjectFactory DNOF;
+	private final Encryption method = new Vigenere("morchid");
 	public DistinguishedNameObjectList dnol;
+	
 
 	public static DistinguishedNameObjectFactory getInstance(String userName) {
 		if (DistinguishedNameObjectFactory.DNOF == null) {
@@ -18,7 +21,7 @@ public class DistinguishedNameObjectFactory {
 
 	private DistinguishedNameObjectFactory(String userName) {
 		this.dnol = new DistinguishedNameObjectList();
-		DistinguishedNameObjectFactory.USER_NAME = userName;
+		USER_NAME = userName;
 	}
 
 	@Override
@@ -31,11 +34,10 @@ public class DistinguishedNameObjectFactory {
 			//throw error
 			return;
 		}
-		//Penser à faire l
-		String code = name;
-		ObjectToBeSent object = new ObjectToBeSent();
+		String code = method.getCodeFromName(name);
+		StringToBeSent object = new StringToBeSent();
 		object.setObject(argument);
-		object.setFrom(DistinguishedNameObjectFactory.USER_NAME);
+		object.setFrom(USER_NAME);
 		DistinguishedNameObject newDno = new DistinguishedNameObject(object, name, code);
 		this.dnol.add(newDno);
 	}
@@ -45,22 +47,17 @@ public class DistinguishedNameObjectFactory {
 			//throw error
 			return;
 		}
-		
 		try {
-			FileInputStream file = new FileInputStream(argument);
-			ObjectToBeSent object = new ObjectToBeSent();
-			object.setObject(file);
-			object.setFrom(DistinguishedNameObjectFactory.USER_NAME);
-			//Penser à faire l'encodage
-			String code = name;
+			FileToBeSent object = new FileToBeSent();
+			object.setObject(Files.readAllBytes(Paths.get(argument)));
+			object.setFrom(USER_NAME);
+			String code = method.getCodeFromName(name);
 			DistinguishedNameObject newDno= new DistinguishedNameObject(object, name, code);
 			this.dnol.add(newDno);
-			
-		} catch (FileNotFoundException e) {
-			// TODO Auto-generated catch block
+
+		} catch (Exception e) {
 			e.printStackTrace();
 		}
-		//problème vu qu'il ny a pas de file.close()
 	}
 
 	public DistinguishedNameObject getDnoFromCode(String code) {

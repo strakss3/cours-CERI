@@ -1,6 +1,8 @@
 package distinguishedname;
 
-public interface InterfaceForObjectMessage {
+import java.io.Serializable;
+
+public interface InterfaceForObjectMessage extends Serializable {
 	public void display();
 	public Object getObject();
 	public void setObject(Object object);
