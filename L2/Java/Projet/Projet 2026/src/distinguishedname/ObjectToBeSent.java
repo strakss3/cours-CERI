@@ -1,4 +1,4 @@
-package DN;
+package distinguishedname;
 
 import java.io.FileInputStream;
 import java.io.IOException;

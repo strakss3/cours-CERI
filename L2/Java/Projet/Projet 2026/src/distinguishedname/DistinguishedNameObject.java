@@ -1,4 +1,4 @@
-package DN;
+package distinguishedname;
 import java.io.Serializable;
 
 public class DistinguishedNameObject implements Serializable {

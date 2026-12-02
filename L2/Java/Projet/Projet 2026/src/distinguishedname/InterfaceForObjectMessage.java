@@ -1,4 +1,4 @@
-package DN;
+package distinguishedname;
 
 public interface InterfaceForObjectMessage {
 	public void display();

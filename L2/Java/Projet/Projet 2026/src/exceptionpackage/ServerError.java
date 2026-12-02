@@ -1,4 +1,4 @@
-package ExceptionPackage;
+package exceptionpackage;
 
 public class ServerError extends Exception {
 

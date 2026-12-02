@@ -155,6 +155,7 @@ namespace Package Exception {
     class SyntaxError
     %% Mauvaise syntaxe de commande (client)
     %% Il n'y a pas de ficheir avec ce chemin
+    %% nom doit contenir que des minuscules
     class DataError
     %% Creation d'objet avec un nom déjà existant
     %% Ajouter un fichier qui n'existe pas

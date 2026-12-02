@@ -1,4 +1,4 @@
-package DN;
+package distinguishedname;
 
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -71,6 +71,4 @@ public class DistinguishedNameObjectFactory {
 	public String toString() {
 		return "[dnol=" + dnol + "]";
 	}
-
-
 }

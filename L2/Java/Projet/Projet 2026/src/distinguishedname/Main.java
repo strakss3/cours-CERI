@@ -1,4 +1,4 @@
-package DN;
+package distinguishedname;
 
 public class Main {
 

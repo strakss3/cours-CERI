@@ -1,4 +1,4 @@
-package DN;
+package distinguishedname;
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -29,7 +29,4 @@ public class DistinguishedNameList extends ArrayList<DistinguishedName> implemen
 		}
 		return -1;
 	}
-	
-	
-
 }

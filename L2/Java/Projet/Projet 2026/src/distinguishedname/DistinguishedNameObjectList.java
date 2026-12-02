@@ -1,4 +1,4 @@
-package DN;
+package distinguishedname;
 
 import java.util.ArrayList;
 import java.util.Collection;

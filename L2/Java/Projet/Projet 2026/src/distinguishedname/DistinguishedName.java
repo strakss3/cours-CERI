@@ -1,4 +1,4 @@
-package DN;
+package distinguishedname;
 
 public class DistinguishedName {
 
@@ -15,7 +15,4 @@ public class DistinguishedName {
 	public String toString() {
 		return "name=" + name + ", code=" + code;
 	}
-	
-	
-	
 }
