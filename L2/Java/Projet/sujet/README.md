@@ -1,8 +1,8 @@
 # Projet 2026 - Sujet et Dépôt
 
-**Projet de Modélisation et Programmation Orientée Objet A rendre avant le mercredi 9 décembre 2026 à 16h00 sur la plateforme ENT (lien du dépôt est à la suite de ce sujet)**
+**Projet de Modélisation et Programmation Orientée Objet A rendre avant le mardi 8 décembre 2026 à 23h59 sur la plateforme ENT (lien du dépôt est à la suite de ce sujet)**
 
-![Relative date](https://img.shields.io/date/1796842799?style=for-the-badge&label=Date%20de%20rendu)
+![Relative date](https://img.shields.io/date/1796770799?style=for-the-badge&label=Date%20de%20rendu)
 
 Vous réaliserez le projet en conditions d'examen chez vous, c'est à dire que vous aurez accès à internet uniquement pour consulter la javadoc d'Oracle :
 
@@ -129,8 +129,8 @@ Vous devrez proposer une modélisation adaptée et respectant l’ensemble des c
 
 ## Annexes
 
-### Dépôt des sources de votre projet avant le jeudi 9 décembre 2026 à 20h00 
-> Vous composerez une archive **au format zip uniquement** contenant votre modélisation ainsi que les packages  avec les fichiers .java (et non pas les fichiers .class) de votre projet et le déposerez avant le jeudi 9 décembre 2026 à 20h.
+### Dépôt des sources de votre projet avant le mardi 8 décembre 2026 à 23h59 
+> Vous composerez une archive **au format zip uniquement** contenant votre modélisation ainsi que les packages  avec les fichiers .java (et non pas les fichiers .class) de votre projet et le déposerez avant le mardi 8 décembre 2026 à 23h59.
 >
 > Un rendu par binôme avec le nom des deux étudiants dans le titre de l'archive zip.     
 >

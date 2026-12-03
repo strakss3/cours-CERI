@@ -6,19 +6,19 @@ import java.util.Collection;
 @SuppressWarnings("serial")
 public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObject> {
 
-	DistinguishedNameObjectList() {
+	public DistinguishedNameObjectList() {
 	}
 
-	DistinguishedNameObjectList(int initialCapacity) {
+	public DistinguishedNameObjectList(int initialCapacity) {
 		super(initialCapacity);
 	}
 
-	DistinguishedNameObjectList(Collection<? extends DistinguishedNameObject> c) {
+	public DistinguishedNameObjectList(Collection<? extends DistinguishedNameObject> c) {
 		super(c);
 	}
 	
-	ArrayList<DistinguishedName> generateDnl() {
-		ArrayList<DistinguishedName> listDnl = new ArrayList<DistinguishedName>();
+	public DistinguishedNameList generateDnl() {
+		DistinguishedNameList listDnl = new DistinguishedNameList();
 		for(int i = 0 ; i < size() ; i++) {
 			listDnl.add(get(i).dn);
 		}

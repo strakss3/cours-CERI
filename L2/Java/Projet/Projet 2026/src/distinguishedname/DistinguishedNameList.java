@@ -6,14 +6,14 @@ import java.util.Collection;
 @SuppressWarnings("serial")
 public class DistinguishedNameList extends ArrayList<DistinguishedName> implements Serializable {
 
-	DistinguishedNameList() {
+	public DistinguishedNameList() {
 	}
 
-	DistinguishedNameList(int initialCapacity) {
+	public DistinguishedNameList(int initialCapacity) {
 		super(initialCapacity);
 	}
 
-	DistinguishedNameList(Collection<? extends DistinguishedName> c) {
+	public DistinguishedNameList(Collection<? extends DistinguishedName> c) {
 		super(c);
 	}
 

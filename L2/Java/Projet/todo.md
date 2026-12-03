@@ -4,6 +4,51 @@
 - le code sert à chiffrer le nom de l'objet pour pas qu'il soit en clair dans les transcriptions
 - si on doit transmettre un string, il faut créer un objet contenant un string et implémenter les méthodes
 
+### Donnée Client -> Serveur :
+- DNL (envoie de la liste)
+- DNO
+- class qui implémente l'interface
+
+### Donnée Serveur -> Client :
+- class qui implémente l'interface
+- DNO
+
+
+### Cas ADD / FILE et GET
+- A -> DNL -> S
+- B -> class qui implémente l'interface(object="code", from="B", dest="A") -> S
+- S -> class qui implémente l'interface(object="code", from="B", dest="A") -> A
+- A -> DNO -> S
+- S -> DNO -> B
+
+### Cas PRIVATE
+- A -> class qui implémente l'interface(object="message du private", from="A", dest="B") -> S
+- S -> class qui implémente l'interface(object="message du private", from="A", dest="B") -> B
+
+
+### Classe public (à faire à la fin)
+- DNOF
+    - presque toutes les méthodes
+- DNL
+- class qui implémente l'interface
+- DNO
+
+## Commande client :
+```
+CONNECT     ?
+ADD         DNOF.createDnoFromAdd()
+FILE        DNOF.createDnoFromFile()
+DEF         DNOF.deleteFromName()       <-- to do
+LIST        DNOF.generateDnl()
+DISPLAY     ?
+GET         DNOF.createRequest          <-- to do
+PRIVATE     DNOF.createMessage()        <-- to do
+
+reception   InterfaceForObjectMessage.getObject()
+```
+
+
+
 ```mermaid
 classDiagram
 

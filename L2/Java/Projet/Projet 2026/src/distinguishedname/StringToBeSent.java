@@ -1,13 +1,13 @@
 package distinguishedname;
 
 @SuppressWarnings("serial")
-class StringToBeSent implements InterfaceForObjectMessage {
+public class StringToBeSent implements InterfaceForObjectMessage {
 
-	String object;
-	String from;
-	String dest;
+	public String object;
+	public String from;
+	public String dest;
 	
-	StringToBeSent() {
+	public StringToBeSent() {
 		this.object = null;
 		this.from = "";
 		this.dest = "";

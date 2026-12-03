@@ -6,12 +6,11 @@ import encryptionpackage.*;
 
 public class DistinguishedNameObjectFactory {
 
-	private static String USER_NAME;
-	private static DistinguishedNameObjectFactory DNOF;
-	private final Encryption method = new Vigenere("morchid");
+	public static String USER_NAME;
+	public static DistinguishedNameObjectFactory DNOF;
+	public final Encryption method = new Vigenere("morchid");
 	public DistinguishedNameObjectList dnol;
 	
-
 	public static DistinguishedNameObjectFactory getInstance(String userName) {
 		if (DistinguishedNameObjectFactory.DNOF == null) {
 			DistinguishedNameObjectFactory.DNOF = new DistinguishedNameObjectFactory(userName);
@@ -19,7 +18,7 @@ public class DistinguishedNameObjectFactory {
 		return DistinguishedNameObjectFactory.DNOF;
 	}
 
-	private DistinguishedNameObjectFactory(String userName) {
+	public DistinguishedNameObjectFactory(String userName) {
 		this.dnol = new DistinguishedNameObjectList();
 		USER_NAME = userName;
 	}
