@@ -28,7 +28,7 @@ public class DistinguishedNameObjectFactory {
 		return DistinguishedNameObjectFactory.DNOF;
 	}
 
-	public void createDnoFromAdd(String argument, String name) {
+	public void createDnoFromAdd(String name, String argument) {
 		if (this.dnol.indexFromName(name) != -1) {
 			//throw error
 			return;
@@ -41,7 +41,7 @@ public class DistinguishedNameObjectFactory {
 		this.dnol.add(newDno);
 	}
 
-	public void createDnoFromFile(String argument, String name) {
+	public void createDnoFromFile(String name, String argument) {
 		if (this.dnol.indexFromName(name) != -1) {
 			//throw error
 			return;
@@ -62,9 +62,25 @@ public class DistinguishedNameObjectFactory {
 	public DistinguishedNameObject getDnoFromCode(String code) {
 		return dnol.getFromCode(code);
 	}
+	
+	public boolean dnolContainsWithCode(String code) {
+		return dnol.containsWithCode(code);
+	}
+	
+	public boolean dnolContainsWithName(String code) {
+		return dnol.containsWithName(code);
+	}
 
+	public void removeDnoFromName(String name) {
+		dnol.removeFromName(name);
+	}
+	
 	@Override
 	public String toString() {
 		return "[dnol=" + dnol + "]";
+	}
+
+	public DistinguishedNameList generateDnl() {
+		return dnol.generateDnl();
 	}
 }

@@ -31,7 +31,7 @@ public class Main {
 			e.printStackTrace();
 		}
 
-		try(ObjectInputStream s = new ObjectInputStream( new FileInputStream(" MyFile"))) {
+		try(ObjectInputStream s = new ObjectInputStream(new FileInputStream("MyFile"))) {
 			DistinguishedNameList o = (DistinguishedNameList)s.readObject();
 			System.out.println(o);
 		}

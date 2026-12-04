@@ -38,7 +38,7 @@
 CONNECT     ?
 ADD         DNOF.createDnoFromAdd()
 FILE        DNOF.createDnoFromFile()
-DEF         DNOF.deleteFromName()       <-- to do
+DEL         DNOF.deleteFromName()       <-- to do
 LIST        DNOF.generateDnl()
 DISPLAY     ?
 GET         DNOF.createRequest          <-- to do
@@ -197,6 +197,8 @@ namespace Package Exception {
     class LoginError
     %% N'arrive pas a se connecter au serveur
     %% Nom de client existe déjà
+    %% CONNECT alors qu'on est déjà connecté
+    %% Pas encore connecté donc pas possible de faire des commandes
     class SyntaxError
     %% Mauvaise syntaxe de commande (client)
     %% Il n'y a pas de ficheir avec ce chemin

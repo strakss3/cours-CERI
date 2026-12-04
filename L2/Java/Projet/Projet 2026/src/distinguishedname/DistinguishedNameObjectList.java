@@ -39,13 +39,22 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 		return -1;
 	}
 	
-	public void removeFromCode(String code) {
+	public boolean containsWithCode(String code) {
+		return indexFromCode(code) != -1;
+	}
+	
+	public boolean containsWithName(String code) {
+		return indexFromName(code) != -1;
+	}
+	
+	public void removeFromName(String name) {
 		for(int i = 0 ; i < size() ; i++) {
-			if (get(i).dn.code.equals(code)) {
+			if (get(i).dn.name.equals(name)) {
 				remove(i);
 				break;
 			}
 		}
+		// throw rien del
 	}
 
 	public DistinguishedNameObject getFromCode(String code) {
