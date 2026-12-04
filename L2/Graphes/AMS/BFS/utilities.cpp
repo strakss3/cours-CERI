@@ -127,26 +127,12 @@ int rayon(int A[][N], int n) {
 int cycle(int A[][N], int i, int j, int n) {
 	if(A[i][j] == 0) return -1;
 	A[i][j] = 0;
-	int d[n];
+	A[j][i] = 0;
+	int d[N];
 	distances(A, i, n, d);
+	A[i][j] = 1;
+	A[j][i] = 1;
 	return d[j] + 1;
-}
-
-void backtrack(int A[][N], int start, int current, int depth, int visited[], int &maximum, int n) {
-	for(int next = 0 ; next < n ; next++) {
-		if(A[current][next] == 0) continue;
-		
-		if(next == start) {
-			if(depth >= 3 && depth > maximum) {
-				maximum = depth;
-			}
-		}
-		else if(next >= start && !visited[next]) {
-			visited[next] = 1;
-			backtrack(A, start, next, depth + 1, visited, maximum, n);
-			visited[next] = 0;
-		}
-	}
 }
 
 /*
@@ -157,16 +143,21 @@ void backtrack(int A[][N], int start, int current, int depth, int visited[], int
  * - n : nombre de sommets
  */
 int circonference(int A[][N], int n) {
-	int maximum = 0;
-	int visited[N];
-	
-	for(int start = 0; start < n; start++) {
-		for(int i = 0; i < n; i++) {
-			visited[i] = 0;
-		}
-		visited[start] = 1;
-		backtrack(A, start, start, 1, visited, maximum, n);
-	}
 
-	return maximum;
+	int maxOui = 0;
+	for(int i = 0 ; i < n ; i++) {
+		for(int j = 0 ; j < i ; j++) {
+			if(A[i][j] == 0) continue;
+			for(int k = 0 ; k < n ; k++) {
+				for(int l = 0 ; l < k ; l++) {
+					A[k][l] = 0;
+					A[l][k] = 0;
+					maxOui = max(maxOui, cycle(A, i, j, n));
+					A[l][k] = 1;
+					A[k][l] = 1;
+				}
+			}
+		}
+	}
+	return maxOui;
 }

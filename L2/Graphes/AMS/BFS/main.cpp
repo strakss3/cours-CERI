@@ -79,11 +79,11 @@ int main() {
 	};
 
 	int A[N][N];
-	int n = 9;
+	int n = 33;
 	// Test sur le graphe grille du cours
 	for(int i = 0; i < n; i++) {
 		for(int j = 0; j < n; j++) {
-			A[i][j] = grille[i][j];
+			A[i][j] = test[i][j];
 		}
 	}
 
@@ -91,27 +91,25 @@ int main() {
 	int x;
 
 	x = 0;
-	cout << "............................................" << endl;
-	cout << "Distances de " << x << " aux autres sommets." << endl;
-	cout << "............................................" << endl;
+	// cout << "............................................" << endl;
+	// cout << "Distances de " << x << " aux autres sommets." << endl;
+	// cout << "............................................" << endl;
 
 	distances(A,x,n,d);
-	affichage(x,n,d);
+	// affichage(x,n,d);
 
-	x = 1;
-	cout << "............................................" << endl;
-	cout << "L'excentricite de " << x << " est : " << excentricite(A,x,n) << endl;
-	cout << "............................................" << endl;
+	// x = 1;
+	// cout << "............................................" << endl;
+	// cout << "L'excentricite de " << x << " est : " << excentricite(A,x,n) << endl;
+	// cout << "............................................" << endl;
 
-	cout << "............................................" << endl;
-	cout << "Le diametre du graphe est : " << diametre(A,n) << endl;
-	cout << "............................................" << endl;
-	cout << "Le rayon du graphe est : " << rayon(A,n) << endl;
-	cout << "............................................" << endl;
-	cout << "Le plus petit cycle contenant (0,1) a une longueur : "<<  cycle(A,0,1,n) << endl;
-	cout << "............................................" << endl;
+	// cout << "............................................" << endl;
+	// cout << "Le diametre du graphe est : " << diametre(A,n) << endl;
+	// cout << "............................................" << endl;
+	// cout << "Le rayon du graphe est : " << rayon(A,n) << endl;
+	// cout << "............................................" << endl;
+	// cout << "Le plus petit cycle contenant (0,1) a une longueur : "<<  cycle(A,0,1,n) << endl;
+	// cout << "............................................" << endl;
 	cout << "La circonference du graphe est : " << circonference(A,n) << endl;
-	cout << "............................................" << endl;
-
-
+	// cout << "............................................" << endl;
 }
