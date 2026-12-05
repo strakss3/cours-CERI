@@ -5,6 +5,7 @@ import java.nio.file.Paths;
 import java.util.HashMap;
 
 import encryptionpackage.*;
+import exceptionpackage.DataError;
 
 public class DistinguishedNameObjectFactory {
 
@@ -41,10 +42,6 @@ public class DistinguishedNameObjectFactory {
 	}
 
 	public void createDnoFromAdd(String name, String argument) {
-		if (this.dnol.indexFromName(name) != -1) {
-			//throw error
-			return;
-		}
 		String code = method.getCodeFromName(name);
 		StringToBeSent object = new StringToBeSent();
 		object.setObject(argument);
@@ -53,11 +50,7 @@ public class DistinguishedNameObjectFactory {
 		this.dnol.add(newDno);
 	}
 
-	public void createDnoFromFile(String name, String argument) {
-		if (this.dnol.indexFromName(name) != -1) {
-			//throw error
-			return;
-		}
+	public void createDnoFromFile(String name, String argument) throws DataError {
 		try {
 			FileToBeSent object = new FileToBeSent();
 			object.setObject(Files.readAllBytes(Paths.get(argument)));
@@ -67,7 +60,7 @@ public class DistinguishedNameObjectFactory {
 			this.dnol.add(newDno);
 
 		} catch (Exception e) {
-			e.printStackTrace();
+			throw new DataError("No such file exist");
 		}
 	}
 
@@ -83,7 +76,7 @@ public class DistinguishedNameObjectFactory {
 		return dnol.containsWithName(code);
 	}
 
-	public void removeDnoFromName(String name) {
+	public void removeDnoFromName(String name) throws DataError {
 		dnol.removeFromName(name);
 	}
 	

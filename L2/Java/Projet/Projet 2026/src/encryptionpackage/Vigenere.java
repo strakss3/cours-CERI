@@ -6,6 +6,7 @@ public class Vigenere implements Encryption {
 	private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
 	public Vigenere(String key) {
+		//throw si key != "^[a-z]+$"
 		this.key = key;
 	}
 

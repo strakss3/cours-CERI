@@ -3,20 +3,14 @@ package distinguishedname;
 import java.util.ArrayList;
 import java.util.Collection;
 
+import exceptionpackage.DataError;
+
 @SuppressWarnings("serial")
 public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObject> {
 
 	public DistinguishedNameObjectList() {
 	}
 
-	public DistinguishedNameObjectList(int initialCapacity) {
-		super(initialCapacity);
-	}
-
-	public DistinguishedNameObjectList(Collection<? extends DistinguishedNameObject> c) {
-		super(c);
-	}
-	
 	public DistinguishedNameList generateDnl() {
 		DistinguishedNameList listDnl = new DistinguishedNameList();
 		for(int i = 0 ; i < size() ; i++) {
@@ -47,14 +41,14 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 		return indexFromName(code) != -1;
 	}
 	
-	public void removeFromName(String name) {
+	public void removeFromName(String name) throws DataError{
 		for(int i = 0 ; i < size() ; i++) {
 			if (get(i).dn.name.equals(name)) {
 				remove(i);
-				break;
+				return;
 			}
 		}
-		// throw rien del
+		throw new DataError("No elements removed");
 	}
 
 	public DistinguishedNameObject getFromCode(String code) {

@@ -10,14 +10,6 @@ public class DistinguishedNameList extends ArrayList<DistinguishedName> implemen
 	public DistinguishedNameList() {
 	}
 
-	public DistinguishedNameList(int initialCapacity) {
-		super(initialCapacity);
-	}
-
-	public DistinguishedNameList(Collection<? extends DistinguishedName> c) {
-		super(c);
-	}
-
 	public int indexFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
 			if(get(i).code.equals(code)) return i;

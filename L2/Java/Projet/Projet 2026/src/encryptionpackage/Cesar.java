@@ -6,6 +6,7 @@ public class Cesar implements Encryption {
 	private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
 	public Cesar(String key) {
+		//throw si key < 1
 		this.key = Integer.parseInt(key);
 	}
 

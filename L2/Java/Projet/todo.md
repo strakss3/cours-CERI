@@ -203,6 +203,7 @@ namespace Package Exception {
     %% Mauvaise syntaxe de commande (client)
     %% Il n'y a pas de ficheir avec ce chemin
     %% nom doit contenir que des minuscules
+    %% utiliser un algo de chiffrement qui existe pas
     class DataError
     %% Creation d'objet avec un nom déjà existant
     %% Ajouter un fichier qui n'existe pas
@@ -210,7 +211,6 @@ namespace Package Exception {
     %% Cloner un DNOF
 
     class ServerError
-    %% utiliser un algo de chiffrement qui existe pas
     %% Faire un GET sur une personne qui n'existe pas
     %% Faire un GET sur un code qui n'existe pas
 }

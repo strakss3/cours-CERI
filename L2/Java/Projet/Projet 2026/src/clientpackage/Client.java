@@ -1,73 +1,61 @@
 package clientpackage;
 
+import java.util.HashMap;
 import java.util.Scanner;
 import java.util.regex.Pattern;
 import distinguishedname.*;
+import exceptionpackage.*;
+
+@FunctionalInterface
+interface Command {
+	void run(Scanner scan) throws SyntaxError, DataError;
+}
 
 public class Client {
 
-	public String clientName;
+	public static String CLIENT_NAME;
 	public static DistinguishedNameObjectFactory DNOF;
+	public static boolean RUNNING;
 
 	public static void main(String[] args) {
+
+		HashMap<String, Command> mapCommand = new HashMap<String, Command>();
+		mapCommand.put("HELP", scan -> Client.helpCommand());
+		mapCommand.put("CONNECT", scan -> Client.connectCommand(scan));
+		mapCommand.put("ADD", scan -> Client.addCommand(scan));
+		mapCommand.put("FILE", scan -> Client.fileCommand(scan));
+		mapCommand.put("DEL", scan -> Client.delCommand(scan));
+		mapCommand.put("LIST", scan -> Client.listCommand());
+		mapCommand.put("DISPLAY", scan -> Client.displayCommand());
+		mapCommand.put("GET", scan -> Client.getCommand(scan));
+		mapCommand.put("PRIVATE", scan -> Client.privateCommand(scan));
+		mapCommand.put("QUIT", scan -> Client.quitCommand());
 
 		System.out.println("########################");
 		System.out.println("#        CLIENT        #");
 		System.out.println("########################");
 		System.out.println();
-		
-		try(Scanner scan = new Scanner(System.in)) {
-			String command;
-			while(true) {
-				command = scan.nextLine();
-				switch (command) {
-				case "" :
-					break;
 
-				case "CONNECT":
-					connectCommand(scan);
-					break;
-
-				case "HELP" :
-					helpCommand();
-					break;
-
-				case "ADD" :
-					addCommand(scan);
-					break;
-
-				case "FILE" :
-					fileCommand(scan);
-					break;
-					
-				case "DEL" :
-					delCommand(scan);
-					break;
-					
-				case "LIST" :
-					listCommand();
-					break;
-					
-				case "DISPLAY" :
-					displayCommand();
-					break;
-
-				case "GET" :
-					getCommand(scan);
-					break;
-					
-				case "PRIVATE" :
-					privateCommand(scan);
-					break;
-					
-				default:
-					System.out.println("Commande inconnue");
-					System.out.println();
-					//exception
-					break;
-				}
+		Scanner scan = new Scanner(System.in);
+		String command;
+		RUNNING = true;
+		while(RUNNING) {
+			try {
+				System.out.print(">");
+				command = scan.nextLine().trim().toUpperCase();
+				if(command.isEmpty()) continue;
+				Command action = mapCommand.get(command);
+				if(action != null) action.run(scan);
+				else throw new SyntaxError("This command do not exist, try HELP");
 			}
+			catch(Exception e) {
+				System.err.println(e.getMessage());
+			}
+			System.out.println();
 		}
+		scan.close();
+		System.out.println("Connection closed");
+		System.out.println("Program stoped");
 	}
 
 	public static void helpCommand() {
@@ -80,7 +68,7 @@ public class Client {
 		System.out.println("DISPLAY: display list content");
 		System.out.println("GET: get an oblject from another client");
 		System.out.println("PRIVATE: send a private message to another client");
-		System.out.println();
+		System.out.println("QUIT: close the connection with server");
 	}
 
 	public static void connectCommand(Scanner scan) {
@@ -88,92 +76,62 @@ public class Client {
 		System.out.println("Name:");
 		String clientName = scan.nextLine();
 		DNOF = DistinguishedNameObjectFactory.getInstance(clientName, "Cesar", "1");
-		System.out.println();
 	}
 
-	public static void addCommand(Scanner scan) {
+	public static void addCommand(Scanner scan) throws SyntaxError, DataError {
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
 		Pattern pattern = Pattern.compile("^[a-z]+$");
-		while(!pattern.matcher(objectName).find()) {
-			System.out.println("Que des minuscules stp");
-			System.out.println();
-			System.out.println("Name:");
-			objectName = scan.nextLine();
-			if(objectName.equals("STOP")) {
-				System.out.println("ADD command abort");
-				return;
-			}
-		}
-		if(DNOF.dnolContainsWithName(objectName)) {
-			System.out.println("Un message ou un fichier porte déjà ce nom");
-			System.out.println("Supprimer avec DEL et voir la liste avec DISPLAY");
-		}
-		else {
-			System.out.println("Message:");
-			String objectContent = scan.nextLine();
-			DNOF.createDnoFromAdd(objectName, objectContent);
-		}
-		System.out.println();
+		if(!pattern.matcher(objectName).find()) throw new SyntaxError("Text name should only contains lowercase letters");
+		if(DNOF.dnolContainsWithName(objectName)) throw new DataError("An element is already named \"" + objectName + "\". Delete it first with DEL");
+		System.out.println("Text:");
+		String objectContent = scan.nextLine();
+		DNOF.createDnoFromAdd(objectName, objectContent);
 	}
 
-	public static void fileCommand(Scanner scan) {
+	public static void fileCommand(Scanner scan) throws SyntaxError, DataError{
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
 		Pattern pattern = Pattern.compile("^[a-z]+$");
-		while(!pattern.matcher(objectName).find()) {
-			System.out.println("Que des minuscules stp");
-			System.out.println();
-			System.out.println("Name:");
-			objectName = scan.nextLine();
-			if(objectName.equals("STOP")) {
-				System.out.println("FILE command abort");
-				System.out.println();
-				return;
-			}
-		}
-		if(DNOF.dnolContainsWithName(objectName)) {
-			System.out.println("Un message ou un fichier porte déjà ce nom");
-			System.out.println("Supprimer avec DEL et voir la liste avec DISPLAY");
-		}
-		else {
-			System.out.println("Path:");
-			String objectContent = scan.nextLine();
-			DNOF.createDnoFromFile(objectName, objectContent);
-		}
-		System.out.println();
+		if(!pattern.matcher(objectName).find()) throw new SyntaxError("Text name should only contains lowercase letters");
+		if(DNOF.dnolContainsWithName(objectName)) throw new DataError("An element is already named \"" + objectName + "\". Delete it first with DEL");
+		System.out.println("Path:");
+		String objectContent = scan.nextLine();
+		DNOF.createDnoFromFile(objectName, objectContent);
 	}
 
-	public static void delCommand(Scanner scan) {
-		System.out.println("Name of the object:");
+	public static void delCommand(Scanner scan) throws SyntaxError, DataError {
+		System.out.println("Name:");
 		String objectName = scan.nextLine();
+		Pattern pattern = Pattern.compile("^[a-z]+$");
+		if(!pattern.matcher(objectName).find()) throw new SyntaxError("Text name should only contains lowercase letters");
 		DNOF.removeDnoFromName(objectName);
-		//catch quand ça supp rien
-		System.out.println();
+		System.out.println(objectName + " successfully deleted");
 	}
 
 	public static void listCommand() {
 		DistinguishedNameList dnl = DNOF.generateDnl();
 		//Antoine
-		System.out.println();
 	}
-	
+
 	public static void displayCommand() {
 		DNOF.displayDnol();
-		System.out.println();
 	}
-	
+
 	public static void getCommand(Scanner scan) {
 		System.out.println("Code:");
 		String code = scan.nextLine();
 		System.out.println("From:");
 		String from = scan.nextLine();
 		//Antoine
-		System.out.println();
 	}
-	
+
 	public static void privateCommand(Scanner scan) {
 		//Antoine
-		System.out.println();
+	}
+
+	public static void quitCommand() {
+		RUNNING = false;
+		System.out.println("Closing connection with server...");
 	}
 }
