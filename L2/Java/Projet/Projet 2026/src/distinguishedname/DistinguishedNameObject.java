@@ -1,4 +1,5 @@
 package distinguishedname;
+
 import java.io.Serializable;
 
 @SuppressWarnings("serial")
@@ -14,6 +15,6 @@ public class DistinguishedNameObject implements Serializable {
 
 	@Override
 	public String toString() {
-		return "DistinguishedNameObject [" + dn + ", " + object + "]";
+		return "[" + dn + ", " + object + "]";
 	}
 }

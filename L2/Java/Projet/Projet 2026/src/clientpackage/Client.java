@@ -15,6 +15,7 @@ public class Client {
 		System.out.println("#        CLIENT        #");
 		System.out.println("########################");
 		System.out.println();
+		
 		try(Scanner scan = new Scanner(System.in)) {
 			String command;
 			while(true) {
@@ -61,6 +62,7 @@ public class Client {
 					
 				default:
 					System.out.println("Commande inconnue");
+					System.out.println();
 					//exception
 					break;
 				}
@@ -69,7 +71,15 @@ public class Client {
 	}
 
 	public static void helpCommand() {
-		System.out.println("bla bla commande à completer");
+		System.out.println("HELP: display all commands");
+		System.out.println("CONNECT: connect to the server");
+		System.out.println("ADD: add String message to your list");
+		System.out.println("FILE: add file to your list");
+		System.out.println("DEL: remove an element from your list");
+		System.out.println("LIST: synchronize local list with server's one");
+		System.out.println("DISPLAY: display list content");
+		System.out.println("GET: get an oblject from another client");
+		System.out.println("PRIVATE: send a private message to another client");
 		System.out.println();
 	}
 
@@ -77,7 +87,7 @@ public class Client {
 		System.out.println("Connexion in progress ...");
 		System.out.println("Name:");
 		String clientName = scan.nextLine();
-		DNOF = DistinguishedNameObjectFactory.getInstance(clientName);
+		DNOF = DistinguishedNameObjectFactory.getInstance(clientName, "Cesar", "1");
 		System.out.println();
 	}
 
@@ -87,8 +97,13 @@ public class Client {
 		Pattern pattern = Pattern.compile("^[a-z]+$");
 		while(!pattern.matcher(objectName).find()) {
 			System.out.println("Que des minuscules stp");
+			System.out.println();
 			System.out.println("Name:");
 			objectName = scan.nextLine();
+			if(objectName.equals("STOP")) {
+				System.out.println("ADD command abort");
+				return;
+			}
 		}
 		if(DNOF.dnolContainsWithName(objectName)) {
 			System.out.println("Un message ou un fichier porte déjà ce nom");
@@ -108,15 +123,21 @@ public class Client {
 		Pattern pattern = Pattern.compile("^[a-z]+$");
 		while(!pattern.matcher(objectName).find()) {
 			System.out.println("Que des minuscules stp");
+			System.out.println();
 			System.out.println("Name:");
 			objectName = scan.nextLine();
+			if(objectName.equals("STOP")) {
+				System.out.println("FILE command abort");
+				System.out.println();
+				return;
+			}
 		}
 		if(DNOF.dnolContainsWithName(objectName)) {
 			System.out.println("Un message ou un fichier porte déjà ce nom");
 			System.out.println("Supprimer avec DEL et voir la liste avec DISPLAY");
 		}
 		else {
-			System.out.println("Message:");
+			System.out.println("Path:");
 			String objectContent = scan.nextLine();
 			DNOF.createDnoFromFile(objectName, objectContent);
 		}
@@ -128,14 +149,18 @@ public class Client {
 		String objectName = scan.nextLine();
 		DNOF.removeDnoFromName(objectName);
 		//catch quand ça supp rien
+		System.out.println();
 	}
 
 	public static void listCommand() {
 		DistinguishedNameList dnl = DNOF.generateDnl();
+		//Antoine
+		System.out.println();
 	}
 	
 	public static void displayCommand() {
-		System.out.println(DNOF);
+		DNOF.displayDnol();
+		System.out.println();
 	}
 	
 	public static void getCommand(Scanner scan) {
@@ -143,11 +168,12 @@ public class Client {
 		String code = scan.nextLine();
 		System.out.println("From:");
 		String from = scan.nextLine();
-		System.out.println();
 		//Antoine
+		System.out.println();
 	}
 	
 	public static void privateCommand(Scanner scan) {
 		//Antoine
+		System.out.println();
 	}
 }

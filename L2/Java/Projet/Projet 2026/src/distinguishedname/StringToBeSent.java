@@ -15,7 +15,7 @@ public class StringToBeSent implements InterfaceForObjectMessage {
 	
 	@Override
 	public String toString() {
-		return "object=" + object + ", from=" + from + ", dest=" + dest;
+		return "Message: \"" + object + "\", From: " + from + ", Dest: " + dest;
 	}
 		
 	@Override

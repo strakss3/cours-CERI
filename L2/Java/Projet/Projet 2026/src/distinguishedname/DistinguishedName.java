@@ -15,6 +15,6 @@ public class DistinguishedName implements Serializable {
 
 	@Override
 	public String toString() {
-		return "name=" + name + ", code=" + code;
+		return "Name: " + name + ", Code: " + code;
 	}
 }

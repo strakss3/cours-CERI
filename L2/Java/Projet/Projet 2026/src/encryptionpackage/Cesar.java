@@ -2,10 +2,12 @@ package encryptionpackage;
 
 public class Cesar implements Encryption {
 
-	private final int key = 6;
+	private final int key;
 	private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
-	public Cesar() {}
+	public Cesar(String key) {
+		this.key = Integer.parseInt(key);
+	}
 
 	@Override
 	public String getCodeFromName(String name) {

@@ -210,6 +210,7 @@ namespace Package Exception {
     %% Cloner un DNOF
 
     class ServerError
+    %% utiliser un algo de chiffrement qui existe pas
     %% Faire un GET sur une personne qui n'existe pas
     %% Faire un GET sur un code qui n'existe pas
 }

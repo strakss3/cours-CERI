@@ -1,5 +1,6 @@
 package exceptionpackage;
 
+@SuppressWarnings("serial")
 public class SyntaxError extends ClientError {
 
 	public SyntaxError() {

@@ -2,25 +2,37 @@ package distinguishedname;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.HashMap;
+
 import encryptionpackage.*;
 
 public class DistinguishedNameObjectFactory {
 
 	public static String USER_NAME;
 	public static DistinguishedNameObjectFactory DNOF;
-	public final Encryption method = new Vigenere("morchid");
+	public final Encryption method;
 	public DistinguishedNameObjectList dnol;
+	public final HashMap<String, EncryptionCreator> encryptionMap = new HashMap<String, EncryptionCreator>();
 	
-	public static DistinguishedNameObjectFactory getInstance(String userName) {
-		if (DistinguishedNameObjectFactory.DNOF == null) {
-			DistinguishedNameObjectFactory.DNOF = new DistinguishedNameObjectFactory(userName);
+	public static DistinguishedNameObjectFactory getInstance(String userName, String encryptionMethod, String encryptionKey) {
+		if (DNOF == null) {
+			DNOF = new DistinguishedNameObjectFactory(userName, encryptionMethod, encryptionKey);
 		}
-		return DistinguishedNameObjectFactory.DNOF;
+		return DNOF;
 	}
 
-	public DistinguishedNameObjectFactory(String userName) {
+	public DistinguishedNameObjectFactory(String userName, String encryptionMethod, String encryptionKey) {
 		this.dnol = new DistinguishedNameObjectList();
 		USER_NAME = userName;
+		
+		encryptionMap.put("Cesar", key -> new Cesar(key));
+		encryptionMap.put("Vigenere", key -> new Vigenere(key));
+		EncryptionCreator creator = encryptionMap.get(encryptionMethod);
+		if(creator == null) {
+			//throw bla bla
+		}
+		method = creator.create(encryptionKey);
+		
 	}
 
 	@Override
@@ -82,5 +94,11 @@ public class DistinguishedNameObjectFactory {
 
 	public DistinguishedNameList generateDnl() {
 		return dnol.generateDnl();
+	}
+	
+	public void displayDnol() {
+		for (DistinguishedNameObject dno : dnol) {
+			System.out.println(dno);
+		}
 	}
 }

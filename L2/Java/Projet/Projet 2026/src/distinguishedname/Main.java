@@ -10,7 +10,7 @@ import java.io.ObjectOutputStream;
 public class Main {
 
 	public static void main(String[] args) {
-		DistinguishedNameObjectFactory dnof = DistinguishedNameObjectFactory.getInstance("a");
+		DistinguishedNameObjectFactory dnof = DistinguishedNameObjectFactory.getInstance("a", "Cesar", "4");
 		dnof.createDnoFromAdd("Salut", "un");			//code : gb
 		dnof.createDnoFromAdd("Salut encore", "deux");	//code : pslz
 		dnof.createDnoFromAdd("Salut test", "trois");	//code : fffkz
@@ -42,7 +42,6 @@ public class Main {
 
 
 		//To do :
-		//changer la manière de faire le chiffrement
 		//faire les exception
 		//faire la visibilité
 		//java doc

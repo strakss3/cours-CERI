@@ -15,7 +15,7 @@ public class FileToBeSent implements InterfaceForObjectMessage {
 
 	@Override
 	public String toString() {
-		return "object=" + object + ", from=" + from + ", dest=" + dest;
+		return "File: \"" + new String(object) + "\", From: " + from + ", Dest: " + dest;
 	}
 
 	@Override

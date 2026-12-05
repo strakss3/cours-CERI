@@ -1,5 +1,6 @@
 package exceptionpackage;
 
+@SuppressWarnings("serial")
 public class ClientError extends Exception {
 
 	public ClientError() {
