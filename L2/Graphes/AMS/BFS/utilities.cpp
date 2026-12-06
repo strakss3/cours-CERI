@@ -143,21 +143,15 @@ int cycle(int A[][N], int i, int j, int n) {
  * - n : nombre de sommets
  */
 int circonference(int A[][N], int n) {
-
-	int maxOui = 0;
+	int minCycle = 0;
 	for(int i = 0 ; i < n ; i++) {
 		for(int j = 0 ; j < i ; j++) {
 			if(A[i][j] == 0) continue;
-			for(int k = 0 ; k < n ; k++) {
-				for(int l = 0 ; l < k ; l++) {
-					A[k][l] = 0;
-					A[l][k] = 0;
-					maxOui = max(maxOui, cycle(A, i, j, n));
-					A[l][k] = 1;
-					A[k][l] = 1;
-				}
-			}
+			int c = cycle(A, i, j, n);
+			if(c == 0) continue;
+			if(minCycle == 0 || c < minCycle) minCycle = c;
+			if(minCycle == 3) return 3;
 		}
 	}
-	return maxOui;
+	return minCycle;
 }

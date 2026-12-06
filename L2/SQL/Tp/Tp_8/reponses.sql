@@ -4,7 +4,7 @@
  * WHERE nom LIKE 'Jean %' OR nom ILIKE 'Gerard %'
  */
 
-/* Question 2 
+/* Question 2
  * SELECT nom, adresse
  * FROM troupe
  * WHERE ville IN('Paris', 'Avignon') AND adresse != '' AND adresse IS NOT NULL
@@ -141,26 +141,190 @@
  * )
  */
 
-/* Question 17*/
-SELECT troupe.nom, COUNT(id_personne)
-FROM acteurs_rep
-GROUP BY id_spectacle
-HAVING COUNT(id_personne) <= ALL(
-    SELECT COUNT(id_personne)
-    FROM acteurs_rep
-    GROUP BY id_spectacle
-)
+/* Question 17
+ * SELECT id_spectacle, COUNT(id_personne) AS nbr_personne
+ * FROM acteurs_rep
+ * GROUP BY id_spectacle
+ * HAVING COUNT(id_personne) <= ALL(
+ *     SELECT COUNT(id_personne)
+ *     FROM acteurs_rep
+ *     GROUP BY id_spectacle
+ * )
+ */
 
+/* Question 18
+ * SELECT id_spectacle, COUNT(id_personne)
+ * FROM acteurs_rep
+ * WHERE annee = 2015
+ * GROUP BY id_spectacle
+ * HAVING COUNT(id_personne) >= ALL(
+ *     SELECT COUNT(id_personne)
+ *     FROM acteurs_rep
+ *     WHERE annee = 2015
+ *     GROUP BY id_spectacle
+ * )
+ */
 
-/* Question 18*/
-/* Question 19*/
-/* Question 20*/
-/* Question 21*/
-/* Question 22*/
-/* Question 23*/
-/* Question 24*/
-/* Question 25*/
-/* Question 26*/
-/* Question 27*/
-/* Question 28*/
-/* Question 29*/
+/* Question 19
+ * SELECT nom, COUNT(id_spectacle)
+ * FROM piece
+ * JOIN spectacle USING(id_piece)
+ * JOIN representation USING(id_spectacle)
+ * GROUP BY piece.id_piece, piece.nom 
+ * HAVING COUNT(id_spectacle) >= ALL(
+ *     SELECT COUNT(id_spectacle)
+ *     FROM piece
+ *     JOIN spectacle USING(id_piece)
+ *     JOIN representation USING(id_spectacle)
+ *     GROUP BY id_piece 
+ * )
+ */
+
+/* Question 20
+ * SELECT theatre.nom, personne.nom, COUNT(id_spectacle)
+ * FROM theatre
+ * JOIN personne USING(id_personne)
+ * JOIN representation USING(id_theatre)
+ * GROUP BY id_theatre, theatre.nom, personne.nom
+ * HAVING COUNT(id_spectacle) >= ALL(
+ *     SELECT COUNT(id_spectacle)
+ *     FROM representation
+ *     GROUP BY id_theatre    
+ * )
+ */
+
+/* Question 21
+ * SELECT annee, COUNT(id_personne) / COUNT(DISTINCT id_spectacle) AS moyenne
+ * FROM acteurs_rep
+ * GROUP BY annee
+ * HAVING COUNT(id_personne) / COUNT(DISTINCT id_spectacle) >= ALL(
+ *     SELECT COUNT(id_personne) / COUNT(DISTINCT id_spectacle)
+ *     FROM acteurs_rep
+ *     GROUP BY annee
+ * )
+ */
+
+/* Question 22
+ * SELECT troupe.nom, COUNT(acteurs_rep.id_personne)
+ * FROM acteurs_troupe
+ * JOIN personne USING(id_personne)
+ * JOIN acteurs_rep USING(id_personne)
+ * JOIN troupe USING(id_troupe)
+ * WHERE annee = 2016
+ * GROUP BY id_troupe, troupe.nom
+ * HAVING COUNT(acteurs_rep.id_personne) >= ALL(
+ *     SELECT COUNT(acteurs_rep.id_personne)
+ *     FROM acteurs_troupe
+ *     JOIN personne USING(id_personne)
+ *     JOIN acteurs_rep USING(id_personne)
+ *     WHERE annee = 2016
+ *     GROUP BY id_troupe
+ * )
+ */
+
+/* Question 23
+ * SELECT id_troupe, COUNT(DISTINCT acteurs_rep.id_personne)
+ * FROM spectacle
+ * JOIN representation USING(id_spectacle)
+ * JOIN acteurs_rep USING(id_spectacle, annee)
+ * JOIN troupe USING(id_troupe)
+ * WHERE annee = 2017                      -- A supp pour toutes les années
+ * GROUP BY id_troupe, id_spectacle
+ * HAVING COUNT(DISTINCT acteurs_rep.id_personne) >= ALL(
+ *     SELECT COUNT(DISTINCT acteurs_rep.id_personne)
+ *     FROM spectacle
+ *     JOIN representation USING(id_spectacle)
+ *     JOIN acteurs_rep USING(id_spectacle, annee)
+ *     WHERE annee = 2017                  -- A supp pour toutes les années
+ *     GROUP BY id_troupe, id_spectacle
+ * )
+ */
+
+/* Question 24
+ * SELECT acteurs_rep.id_spectacle, acteurs_rep.annee, COUNT(acteurs_rep.id_personne)
+ * FROM spectacle spe
+ * JOIN acteurs_rep USING(id_spectacle)
+ * JOIN acteurs_troupe
+ * ON acteurs_troupe.id_troupe = spe.id_troupe
+ * AND acteurs_troupe.id_personne = acteurs_rep.id_personne
+ * GROUP BY spe.id_troupe, acteurs_rep.id_spectacle, acteurs_rep.annee
+ * HAVING COUNT(acteurs_rep.id_personne) = (
+ *     SELECT COUNT(id_personne)
+ *     FROM acteurs_troupe
+ *     WHERE id_troupe = spe.id_troupe
+ *     GROUP BY id_troupe
+ * )
+ */
+
+/* Question 25
+ * SELECT nom
+ * FROM (
+ *     SELECT acteurs_rep.id_personne, COUNT(DISTINCT genre) AS nbr_genre
+ *     FROM acteurs_rep
+ *     JOIN representation USING(id_spectacle)
+ *     JOIN spectacle USING(id_spectacle)
+ *     JOIN piece USING(id_piece)
+ *     GROUP BY acteurs_rep.id_personne
+ * ) AS pers_genre
+ * JOIN personne USING(id_personne)
+ * WHERE nbr_genre = (
+ *     SELECT COUNT(DISTINCT genre)
+ *     FROM piece
+ * )
+ */
+
+/* Question 26
+ * SELECT S1.id_spectacle, S2.id_spectacle, COUNT(DISTINCT S1.id_personne) as nbr_personne
+ * FROM acteurs_rep S1
+ * JOIN acteurs_rep S2
+ * ON S1.id_personne = S2.id_personne
+ * AND S1.id_spectacle < S2.id_spectacle
+ * GROUP BY S1.id_spectacle, S2.id_spectacle
+ * HAVING COUNT(DISTINCT S1.id_personne) >= 3
+ */
+
+/* Question 27
+ * SELECT DISTINCT nom
+ * FROM spectacle
+ * JOIN representation R1 USING(id_spectacle) 
+ * JOIN representation R2
+ * ON R1.id_spectacle = R2.id_spectacle
+ * AND R1.annee = R2.annee + 1
+ * JOIN piece USING(id_piece) 
+ */
+
+/* Question 28
+ * SELECT DISTINCT id_personne, nom
+ * FROM co_auteurs
+ * JOIN personne USING(id_personne)
+ * JOIN acteurs_rep USING(id_personne)
+ * 
+ * 
+ * SELECT DISTINCT id_personne, nom
+ * FROM spectacle
+ * JOIN acteurs_rep USING(id_personne, id_spectacle)
+ * JOIN personne USING(id_personne)
+ */
+
+/* Question 29
+ * WITH gerard AS (
+ *     SELECT DISTINCT id_troupe, troupe.nom
+ *     FROM acteurs_troupe
+ *     JOIN personne USING(id_personne)
+ *     JOIN troupe USING(id_troupe)
+ *     WHERE personne.nom ILIKE 'gerard%' OR personne.nom ILIKE 'gérard%'
+ * )
+ * SELECT theatre.nom, COUNT(id_spectacle)
+ * FROM spectacle
+ * JOIN representation USING(id_spectacle)
+ * JOIN theatre USING(id_theatre)
+ * JOIN gerard USING(id_troupe)
+ * GROUP BY theatre.id_theatre, theatre.nom
+ * HAVING COUNT(id_spectacle) >= ALL(
+ *     SELECT COUNT(id_spectacle)
+ *     FROM representation
+ *     JOIN spectacle USING(id_spectacle)
+ *     JOIN gerard USING(id_troupe)
+ *     GROUP BY id_theatre
+ * )
+ */
