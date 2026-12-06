@@ -37,17 +37,17 @@ public class Connexion {
 			
 			
 			
-			System.out.println("---| DELETE |---");
-			try(PreparedStatement st = conn.prepareStatement("DELETE FROM ville WHERE anom = 'Carpentras'")) {
-				st.executeUpdate();
-			}
-			System.out.println();
-			
-			
-			System.out.println("---| UPDATE |---");
-			try(PreparedStatement st = conn.prepareStatement("UPDATE ville SET ")) {
-				st.executeUpdate();
-			}
+//			System.out.println("---| DELETE |---");
+//			try(PreparedStatement st = conn.prepareStatement("DELETE FROM ville WHERE anom = 'Carpentras'")) {
+//				st.executeUpdate();
+//			}
+//			System.out.println();
+//			
+//			
+//			System.out.println("---| UPDATE |---");
+//			try(PreparedStatement st = conn.prepareStatement("UPDATE ville SET ")) {
+//				st.executeUpdate();
+//			}
 
 			
 			
