@@ -24,6 +24,20 @@ public class DistinguishedName implements Serializable {
 		this.code = code;
 	}
 
+	
+	
+	public String getName() {
+		return name;
+	}
+
+
+
+	public void setName(String name) {
+		this.name = name;
+	}
+
+
+
 	/**Redéfinition de la méthode toString() de Object pour l'affichage des DistinguishedNameObject via la commande DISPLAY.
 	 */
 	@Override

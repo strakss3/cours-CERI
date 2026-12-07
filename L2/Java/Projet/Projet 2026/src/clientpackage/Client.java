@@ -1,5 +1,10 @@
 package clientpackage;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.net.InetSocketAddress;
+import java.net.Socket;
 import java.util.HashMap;
 import java.util.Scanner;
 import java.util.regex.Pattern;
@@ -15,7 +20,7 @@ interface Command {
 	 * @throws ClientError Lance une exception lorsque la commande échoue côté client
 	 * @throws ServerError Lance une exception lorsque la commande échoue côté serveur
 	 */
-	void run(Scanner scan) throws ClientError, ServerError;
+	void run(Scanner scan) throws ClientError, ServerError, IOException;
 }
 
 /**Programme client en ligne de commande permettant de gérer sa liste de messages et de fichiers chiffrés.
@@ -33,6 +38,11 @@ public class Client {
 	/**Indique si la lecture des commandes est en cours. Passe à false avec la commande QUIT.
 	 */
 	public static boolean RUNNING;
+
+	private static Socket sock;
+	private static int port = 6767;
+	private static String ip = "localhost";
+	private static ObjectOutputStream out;
 
 	/**Point d'entrée du programme : affiche la bannière puis lit et exécute les commandes saisies jusqu'à la commande QUIT.
 	 * Les erreurs sont affichées sur la sortie d'erreur sans arrêter le programme.
@@ -98,12 +108,88 @@ public class Client {
 	 * (chiffrement de César avec la clé 1).
 	 * @param scan Scanner de lecture des saisies de l'utilisateur
 	 * @throws ServerError Lance une exception lorsque la clé de chiffrement n'est pas dans le bon format
+	 * @throws IOException 
 	 */
-	public static void connectCommand(Scanner scan) throws ServerError {
+	public static void connectCommand(Scanner scan) throws ServerError, IOException {
 		System.out.println("Connexion in progress ...");
 		System.out.println("Name:");
 		String clientName = scan.nextLine();
 		DNOF = DistinguishedNameObjectFactory.getInstance(clientName, "Cesar", "1");
+		CLIENT_NAME = clientName;
+		
+		sock = new Socket();
+		InetSocketAddress serverIpAddrAndPort = new InetSocketAddress(ip, port);
+		sock.connect(serverIpAddrAndPort);
+
+		MessageToBeSent hello = new MessageToBeSent();
+		hello.setFrom(clientName);
+
+		out = new ObjectOutputStream(sock.getOutputStream());
+		out.writeObject(hello);
+		out.flush();
+
+		Thread recvThread = new Thread(() -> {
+			try {
+				ObjectInputStream in = new ObjectInputStream(sock.getInputStream());
+				while (true) {
+					Object received = in.readObject();
+					System.out.println("DEBUG : reading an object");
+					if (received instanceof MessageToBeSent s) {
+						System.out.println("New message from " + s.getFrom());
+						System.out.println(s.getObject());
+					} else if (received instanceof RequestToBeSent s) {
+						if (! DNOF.dnolContainsWithCode((String)s.getObject()) ) {
+							System.out.println("requested a non existant dno");
+							continue;
+						}
+						DistinguishedNameObject dno = DNOF.getDnoFromCode((String)s.getObject());
+						if (dno == null) {
+							System.out.println("no DNO for code/name: " + s.getObject());
+							continue;
+						}
+						System.out.println("found a dno to send to " + s.getFrom());
+						System.out.println("the getdest of the current dno is " + s.getDest() + " ob" + s.getObject());
+						dno.getDn().setName(s.getFrom()); // met le nom d'utilisateur du destinataire
+						out.reset();
+						out.writeObject(dno);
+						out.flush();
+
+					} else if (received instanceof DistinguishedNameObject s) {
+						System.out.println();
+						System.out.println("Data received...");
+						System.out.println("Would you like to (D)ownload or (V)iew the data ? ");
+						String input = scan.nextLine();
+						switch (input.toLowerCase()) {
+						case "v":
+							System.out.println();
+							s.getObject().display();
+							break;
+
+						case "d":
+							System.out.println("File name:");
+							input = scan.nextLine();
+							s.downloadObject(input);
+							System.out.println("File successfully downloaded...");
+							break;
+
+						default:
+							System.out.println("Input not supported...");
+							break;
+						}
+					}
+				}
+			} catch (IOException e) {
+				System.err.println(e);
+				Thread.currentThread().interrupt();
+			} catch (ClassNotFoundException e) {
+				System.err.println(e);
+				Thread.currentThread().interrupt();
+			}
+			catch(DataError e) {
+				
+			}
+		});
+		recvThread.start();
 	}
 
 	/**Commande ADD : demande un nom puis un texte et ajoute le message à la liste du client.
@@ -156,9 +242,13 @@ public class Client {
 
 	/**Commande LIST : génère la liste des {@link DistinguishedName} du client afin de la synchroniser avec celle du serveur.
 	 */
-	public static void listCommand() {
+	public static void listCommand() throws IOException {
 		DistinguishedNameList dnl = DNOF.generateDnl();
-		//Antoine
+		synchronized (out) {
+			out.reset();
+			out.writeObject(dnl);
+			out.flush();
+		}
 	}
 
 	/**Commande DISPLAY : affiche le contenu de la liste du client.
@@ -171,43 +261,44 @@ public class Client {
 	 * puis propose de l'afficher (V) ou de le télécharger dans un fichier (D).
 	 * @param scan Scanner de lecture des saisies de l'utilisateur
 	 * @throws DataError Lance une exception lorsque le téléchargement du fichier échoue
+	 * @throws IOException 
 	 */
-	public static void getCommand(Scanner scan) throws DataError {
+	public static void getCommand(Scanner scan) throws DataError, IOException {
 		System.out.println("Code:");
 		String code = scan.nextLine();
 		System.out.println("From:");
-		String from = scan.nextLine();
-		//Antoine
+		String dest = scan.nextLine();
 
-		DistinguishedNameObject dno = DNOF.getDnoFromCode(code);
-		System.out.println();
-		System.out.println("File received...");
-		System.out.println("Would you like to (D)ownload or (V)iew the file ? ");
-		String input = scan.nextLine();
-		switch (input.toLowerCase()) {
-		case "v":
-			System.out.println();
-			dno.getObject().display();
-			break;
-
-		case "d":
-			System.out.println("File name:");
-			input = scan.nextLine();
-			dno.downloadObject(input);
-			System.out.println("File successfully downloaded...");
-			break;
-
-		default:
-			System.out.println("Input not supported...");
-			break;
+		RequestToBeSent req = new RequestToBeSent();
+		req.setObject(code);
+		req.setFrom(CLIENT_NAME);
+		req.setDest(dest);
+		synchronized (out) {
+			out.reset();
+			out.writeObject(req);
+			out.flush();
 		}
 	}
 
 	/**Commande PRIVATE : envoie un message privé à un autre client.
 	 * @param scan Scanner de lecture des saisies de l'utilisateur
+	 * @throws IOException 
 	 */
-	public static void privateCommand(Scanner scan) {
-		//Antoine
+	public static void privateCommand(Scanner scan) throws IOException {
+		System.out.println("Message:");
+		String msg = scan.nextLine();
+		System.out.println("To:");
+		String dest = scan.nextLine();
+
+		MessageToBeSent m = new MessageToBeSent();
+		m.setDest(dest);
+		m.setFrom(CLIENT_NAME);
+		m.setObject(msg);
+		synchronized (out) {
+			out.reset();
+			out.writeObject(m);
+			out.flush();
+		}
 	}
 
 	/**Commande QUIT : arrête la lecture des commandes et ferme la connexion avec le serveur.
