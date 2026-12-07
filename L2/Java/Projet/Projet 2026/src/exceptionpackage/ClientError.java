@@ -1,8 +1,8 @@
 package exceptionpackage;
 
-@SuppressWarnings("serial")
 public class ClientError extends Exception {
-
+	private static final long serialVersionUID = 1L;
+	
 	public ClientError() {
 	}
 

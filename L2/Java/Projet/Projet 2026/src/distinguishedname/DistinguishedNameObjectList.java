@@ -5,9 +5,9 @@ import java.util.Collection;
 
 import exceptionpackage.DataError;
 
-@SuppressWarnings("serial")
 public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObject> {
-
+	private static final long serialVersionUID = 1L;
+	
 	public DistinguishedNameObjectList() {
 	}
 

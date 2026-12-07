@@ -1,8 +1,13 @@
 package distinguishedname;
 
-@SuppressWarnings("serial")
-public class FileToBeSent implements InterfaceForObjectMessage {
+import java.io.FileOutputStream;
+import java.io.IOException;
 
+import exceptionpackage.DataError;
+
+public class FileToBeSent implements InterfaceForObjectMessage {
+	private static final long serialVersionUID = 1L;
+	
 	public byte[] object;
 	public String from;
 	public String dest;
@@ -52,4 +57,16 @@ public class FileToBeSent implements InterfaceForObjectMessage {
 	public void setDest(String dest) {
 		this.dest = dest;
 	}
+
+	@Override
+	public void downloadObject(String path) throws DataError {
+		try(FileOutputStream file = new FileOutputStream(path)) {
+			file.write(this.object);
+		}
+		catch (IOException e) {
+			throw new DataError("Something went wrong during downloading");
+		}
+	}
+	
+	
 }

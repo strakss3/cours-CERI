@@ -8,7 +8,7 @@ import exceptionpackage.*;
 
 @FunctionalInterface
 interface Command {
-	void run(Scanner scan) throws SyntaxError, DataError;
+	void run(Scanner scan) throws ClientError, ServerError;
 }
 
 public class Client {
@@ -54,7 +54,7 @@ public class Client {
 			System.out.println();
 		}
 		scan.close();
-		System.out.println("Connection closed");
+		System.out.println("Connection closed...");
 		System.out.println("Program stoped");
 	}
 
@@ -71,7 +71,7 @@ public class Client {
 		System.out.println("QUIT: close the connection with server");
 	}
 
-	public static void connectCommand(Scanner scan) {
+	public static void connectCommand(Scanner scan) throws ServerError {
 		System.out.println("Connexion in progress ...");
 		System.out.println("Name:");
 		String clientName = scan.nextLine();
@@ -89,7 +89,7 @@ public class Client {
 		DNOF.createDnoFromAdd(objectName, objectContent);
 	}
 
-	public static void fileCommand(Scanner scan) throws SyntaxError, DataError{
+	public static void fileCommand(Scanner scan) throws SyntaxError, DataError {
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
 		Pattern pattern = Pattern.compile("^[a-z]+$");
@@ -118,12 +118,35 @@ public class Client {
 		DNOF.displayDnol();
 	}
 
-	public static void getCommand(Scanner scan) {
+	public static void getCommand(Scanner scan) throws DataError {
 		System.out.println("Code:");
 		String code = scan.nextLine();
 		System.out.println("From:");
 		String from = scan.nextLine();
 		//Antoine
+
+		DistinguishedNameObject dno = DNOF.getDnoFromCode(code);
+		System.out.println();
+		System.out.println("File received...");
+		System.out.println("Would you like to (D)ownload or (V)iew the file ? ");
+		String input = scan.nextLine();
+		switch (input.toLowerCase()) {
+		case "v":
+			System.out.println();
+			dno.getObject().display();
+			break;
+
+		case "d":
+			System.out.println("File name:");
+			input = scan.nextLine();
+			dno.downloadObject(input);
+			System.out.println("File successfully downloaded...");
+			break;
+
+		default:
+			System.out.println("Input not supported...");
+			break;
+		}
 	}
 
 	public static void privateCommand(Scanner scan) {

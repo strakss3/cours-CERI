@@ -1,12 +1,16 @@
 package encryptionpackage;
 
+import java.util.regex.Pattern;
+import exceptionpackage.ServerError;
+
 public class Vigenere implements Encryption {
 
 	private final String key;
 	private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
-	public Vigenere(String key) {
-		//throw si key != "^[a-z]+$"
+	public Vigenere(String key) throws ServerError {
+		Pattern pattern = Pattern.compile("^[a-z]+$");
+		if(!pattern.matcher(key).find()) throw new ServerError("Encryption key should contains lowercase letters from a to z");
 		this.key = key;
 	}
 
