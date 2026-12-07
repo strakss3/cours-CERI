@@ -2,8 +2,6 @@ package distinguishedname;
 
 import java.io.Serializable;
 import java.util.ArrayList;
-import java.util.Collection;
-
 
 /**ArrayList de DistinguishedName permettant de syncroniser sa liste de nom de fichiers ou de message au serveur
  */

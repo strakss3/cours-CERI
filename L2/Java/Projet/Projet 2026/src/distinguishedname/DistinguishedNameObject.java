@@ -1,7 +1,6 @@
 package distinguishedname;
 
 import java.io.Serializable;
-
 import exceptionpackage.DataError;
 
 /**Class stoquant les informations d'un message ou d'un fichier transimit via la commande GET.
@@ -26,10 +25,16 @@ public class DistinguishedNameObject implements Serializable {
 		this.object = (InterfaceForObjectMessage)object;
 	}
 	
+	/**Renvoie le nom et le code de l'objet.
+	 * @return {@link DistinguishedName} de l'objet.
+	 */
 	public DistinguishedName getDn() {
 		return this.dn;
 	}
 
+	/**Renvoie l'instance qui stocke les données de l'objet.
+	 * @return Instance d'une classe implémentant l'interface {@link InterfaceForObjectMessage}.
+	 */
 	public InterfaceForObjectMessage getObject() {
 		return this.object;
 	}
@@ -41,6 +46,10 @@ public class DistinguishedNameObject implements Serializable {
 		return "[" + dn + ", " + object + "]";
 	}
 	
+	/**Enregistre dans un fichier les données contenues dans l'objet.
+	 * @param path Chemin du fichier à créer.
+	 * @throws DataError Lance une exception lorsque l'écriture du fichier échoue.
+	 */
 	public void downloadObject(String path) throws DataError {
 		this.object.downloadObject(path);
 	}

@@ -6,17 +6,38 @@ import java.util.regex.Pattern;
 import distinguishedname.*;
 import exceptionpackage.*;
 
+/**Interface fonctionnelle représentant une commande du client saisie dans le terminal.
+ */
 @FunctionalInterface
 interface Command {
+	/**Exécute la commande.
+	 * @param scan Scanner de lecture des saisies de l'utilisateur
+	 * @throws ClientError Lance une exception lorsque la commande échoue côté client
+	 * @throws ServerError Lance une exception lorsque la commande échoue côté serveur
+	 */
 	void run(Scanner scan) throws ClientError, ServerError;
 }
 
+/**Programme client en ligne de commande permettant de gérer sa liste de messages et de fichiers chiffrés.
+ * Chaque commande est associée à une méthode, la liste des commandes est affichée par HELP.
+ */
 public class Client {
 
+	/**Nom du client connecté au serveur.
+	 */
 	public static String CLIENT_NAME;
+	/**Instance unique de la fabrique de {@link DistinguishedNameObject} utilisée par le client.
+	 * Vaut null tant que la commande CONNECT n'a pas été exécutée.
+	 */
 	public static DistinguishedNameObjectFactory DNOF;
+	/**Indique si la lecture des commandes est en cours. Passe à false avec la commande QUIT.
+	 */
 	public static boolean RUNNING;
 
+	/**Point d'entrée du programme : affiche la bannière puis lit et exécute les commandes saisies jusqu'à la commande QUIT.
+	 * Les erreurs sont affichées sur la sortie d'erreur sans arrêter le programme.
+	 * @param args Arguments de la ligne de commande (non utilisés)
+	 */
 	public static void main(String[] args) {
 
 		HashMap<String, Command> mapCommand = new HashMap<String, Command>();
@@ -58,6 +79,8 @@ public class Client {
 		System.out.println("Program stoped");
 	}
 
+	/**Commande HELP : affiche la liste de toutes les commandes disponibles.
+	 */
 	public static void helpCommand() {
 		System.out.println("HELP: display all commands");
 		System.out.println("CONNECT: connect to the server");
@@ -71,6 +94,11 @@ public class Client {
 		System.out.println("QUIT: close the connection with server");
 	}
 
+	/**Commande CONNECT : demande le nom du client puis crée la fabrique de {@link DistinguishedNameObject}
+	 * (chiffrement de César avec la clé 1).
+	 * @param scan Scanner de lecture des saisies de l'utilisateur
+	 * @throws ServerError Lance une exception lorsque la clé de chiffrement n'est pas dans le bon format
+	 */
 	public static void connectCommand(Scanner scan) throws ServerError {
 		System.out.println("Connexion in progress ...");
 		System.out.println("Name:");
@@ -78,6 +106,12 @@ public class Client {
 		DNOF = DistinguishedNameObjectFactory.getInstance(clientName, "Cesar", "1");
 	}
 
+	/**Commande ADD : demande un nom puis un texte et ajoute le message à la liste du client.
+	 * Le nom ne doit contenir que des lettres minuscules et ne pas être déjà utilisé.
+	 * @param scan Scanner de lecture des saisies de l'utilisateur
+	 * @throws SyntaxError Lance une exception lorsque le nom ne contient pas uniquement des lettres minuscules
+	 * @throws DataError Lance une exception lorsqu'un élément porte déjà ce nom
+	 */
 	public static void addCommand(Scanner scan) throws SyntaxError, DataError {
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
@@ -89,6 +123,12 @@ public class Client {
 		DNOF.createDnoFromAdd(objectName, objectContent);
 	}
 
+	/**Commande FILE : demande un nom puis un chemin et ajoute le fichier à la liste du client.
+	 * Le nom ne doit contenir que des lettres minuscules et ne pas être déjà utilisé.
+	 * @param scan Scanner de lecture des saisies de l'utilisateur
+	 * @throws SyntaxError Lance une exception lorsque le nom ne contient pas uniquement des lettres minuscules
+	 * @throws DataError Lance une exception lorsqu'un élément porte déjà ce nom ou que le fichier est introuvable
+	 */
 	public static void fileCommand(Scanner scan) throws SyntaxError, DataError {
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
@@ -100,6 +140,11 @@ public class Client {
 		DNOF.createDnoFromFile(objectName, objectContent);
 	}
 
+	/**Commande DEL : demande un nom et supprime l'élément correspondant de la liste du client.
+	 * @param scan Scanner de lecture des saisies de l'utilisateur
+	 * @throws SyntaxError Lance une exception lorsque le nom ne contient pas uniquement des lettres minuscules
+	 * @throws DataError Lance une exception lorsqu'aucun élément ne porte ce nom
+	 */
 	public static void delCommand(Scanner scan) throws SyntaxError, DataError {
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
@@ -109,15 +154,24 @@ public class Client {
 		System.out.println(objectName + " successfully deleted");
 	}
 
+	/**Commande LIST : génère la liste des {@link DistinguishedName} du client afin de la synchroniser avec celle du serveur.
+	 */
 	public static void listCommand() {
 		DistinguishedNameList dnl = DNOF.generateDnl();
 		//Antoine
 	}
 
+	/**Commande DISPLAY : affiche le contenu de la liste du client.
+	 */
 	public static void displayCommand() {
 		DNOF.displayDnol();
 	}
 
+	/**Commande GET : demande un code et le client d'origine, récupère l'objet correspondant
+	 * puis propose de l'afficher (V) ou de le télécharger dans un fichier (D).
+	 * @param scan Scanner de lecture des saisies de l'utilisateur
+	 * @throws DataError Lance une exception lorsque le téléchargement du fichier échoue
+	 */
 	public static void getCommand(Scanner scan) throws DataError {
 		System.out.println("Code:");
 		String code = scan.nextLine();
@@ -149,10 +203,15 @@ public class Client {
 		}
 	}
 
+	/**Commande PRIVATE : envoie un message privé à un autre client.
+	 * @param scan Scanner de lecture des saisies de l'utilisateur
+	 */
 	public static void privateCommand(Scanner scan) {
 		//Antoine
 	}
 
+	/**Commande QUIT : arrête la lecture des commandes et ferme la connexion avec le serveur.
+	 */
 	public static void quitCommand() {
 		RUNNING = false;
 		System.out.println("Closing connection with server...");
