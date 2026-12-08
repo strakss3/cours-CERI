@@ -1,5 +1,6 @@
 /clientpackage/
-/server/
 /distinguishedname/
 /encryptionpackage/
 /exceptionpackage/
+/server/
+/distinguishedpackage/

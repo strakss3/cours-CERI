@@ -1,4 +1,4 @@
-package distinguishedname;
+package distinguishedpackage;
 
 import java.io.Serializable;
 import exceptionpackage.DataError;

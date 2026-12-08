@@ -1,4 +1,4 @@
-package distinguishedname;
+package distinguishedpackage;
 
 import java.io.Serializable;
 
@@ -9,34 +9,41 @@ public class DistinguishedName implements Serializable {
 
 	/**Nom en clair du fichier ou message.
 	 */
-	public String name;
+	private String name;
 	/**Nom du fichier ou message chiffré selon une algorithme de chiffrement et d'une clé.
 	 */
-	public String code;
+	private String code;
 	
 	
 	/**Constructeur d'un object de type DistinguishedName.
 	 * @param name Nom en clair.
 	 * @param code Nom déjà chiffré via un algorithme de chiffrement.
 	 */
-	public DistinguishedName(String name, String code) {
+	DistinguishedName(String name, String code) {
 		this.name = name;
 		this.code = code;
 	}
-
 	
-	
+	/**Getteur du nom de l'objet
+	 * @return Nom de l'objet
+	 */
 	public String getName() {
 		return name;
 	}
+	
+	/**Getteur du code de l'objet
+	 * @return Code de l'objet
+	 */
+	public String getCode() {
+		return code;
+	}
 
-
-
+	/**Setteur du nom de l'objet
+	 * @param name Nom de l'objet
+	 */
 	public void setName(String name) {
 		this.name = name;
 	}
-
-
 
 	/**Redéfinition de la méthode toString() de Object pour l'affichage des DistinguishedNameObject via la commande DISPLAY.
 	 */

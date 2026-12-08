@@ -1,1 +1,1 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"clientpackage"},{"l":"distinguishedname"},{"l":"encryptionpackage"},{"l":"exceptionpackage"}];updateSearchResults();
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"clientpackage"},{"l":"distinguishedpackage"},{"l":"encryptionpackage"},{"l":"exceptionpackage"},{"l":"server"}];updateSearchResults();

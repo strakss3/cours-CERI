@@ -1,4 +1,4 @@
-package distinguishedname;
+package distinguishedpackage;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -13,15 +13,14 @@ public class DistinguishedNameList extends ArrayList<DistinguishedName> implemen
 	public DistinguishedNameList() {
 	}
 
-	
 	/**Méthode qui renvoie l'index du première élément ayant le même code que celui passé en paramètre.
 	 * Renvoie -1 si l'élément n'est pas présent.
 	 * @param code Code du DistinguishedName recherché
 	 * @return Index du première élément ayant le même code que celui passé en paramètre ou -1 si l'élément n'est pas présent.
 	 */
-	public int indexFromCode(String code) {
+	int indexFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
-			if(get(i).code.equals(code)) return i;
+			if(get(i).getCode().equals(code)) return i;
 		}
 		return -1;
 	}
@@ -31,9 +30,9 @@ public class DistinguishedNameList extends ArrayList<DistinguishedName> implemen
 	 * @param name Nom du DistinguishedName recherché
 	 * @return Index du première élément ayant le même nom que celui passé en paramètre ou -1 si l'élément n'est pas présent.
 	 */
-	public int indexFromName(String name) {
+	int indexFromName(String name) {
 		for(int i = 0 ; i < size() ; i++) {
-			if(get(i).name.equals(name)) return i;
+			if(get(i).getName().equals(name)) return i;
 		}
 		return -1;
 	}

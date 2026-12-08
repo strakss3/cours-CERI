@@ -1,4 +1,4 @@
-package distinguishedname;
+package distinguishedpackage;
 
 import java.util.ArrayList;
 import exceptionpackage.DataError;
@@ -10,16 +10,16 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 	
 	/**Constructeur sans argument de la classe permettant de créer une liste vide de DistinguishedNameObject.
 	 */
-	public DistinguishedNameObjectList() {
+	DistinguishedNameObjectList() {
 	}
 
 	/**Méthode qui génère la liste des DistinguishedName de tous les éléments, utilisée pour synchroniser la liste avec le serveur.
 	 * @return Liste des DistinguishedName (nom et code) de tous les éléments.
 	 */
-	public DistinguishedNameList generateDnl() {
+	DistinguishedNameList generateDnl() {
 		DistinguishedNameList listDnl = new DistinguishedNameList();
 		for(int i = 0 ; i < size() ; i++) {
-			listDnl.add(get(i).dn);
+			listDnl.add(get(i).getDn());
 		}
 		return listDnl;
 	}
@@ -29,9 +29,9 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 	 * @param code Code de l'élément recherché.
 	 * @return Index du premier élément ayant le même code que celui passé en paramètre ou -1 si l'élément n'est pas présent.
 	 */
-	public int indexFromCode(String code) {
+	int indexFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
-			if(get(i).dn.code.equals(code)) return i;
+			if(get(i).getDn().getCode().equals(code)) return i;
 		}
 		return -1;
 	}
@@ -41,9 +41,9 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 	 * @param name Nom de l'élément recherché.
 	 * @return Index du premier élément ayant le même nom que celui passé en paramètre ou -1 si l'élément n'est pas présent.
 	 */
-	public int indexFromName(String name) {
+	int indexFromName(String name) {
 		for(int i = 0 ; i < size() ; i++) {
-			if(get(i).dn.name.equals(name)) return i;
+			if(get(i).getDn().getName().equals(name)) return i;
 		}
 		return -1;
 	}
@@ -52,7 +52,7 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 	 * @param code Code de l'élément recherché.
 	 * @return true si un élément possède ce code, false sinon.
 	 */
-	public boolean containsWithCode(String code) {
+	boolean containsWithCode(String code) {
 		return indexFromCode(code) != -1;
 	}
 	
@@ -60,7 +60,7 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 	 * @param code Nom de l'élément recherché.
 	 * @return true si un élément possède ce nom, false sinon.
 	 */
-	public boolean containsWithName(String code) {
+	boolean containsWithName(String code) {
 		return indexFromName(code) != -1;
 	}
 	
@@ -68,9 +68,9 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 	 * @param name Nom de l'élément à supprimer.
 	 * @throws DataError Lance une exception lorsqu'aucun élément ne porte ce nom.
 	 */
-	public void removeFromName(String name) throws DataError{
+	void removeFromName(String name) throws DataError{
 		for(int i = 0 ; i < size() ; i++) {
-			if (get(i).dn.name.equals(name)) {
+			if (get(i).getDn().getName().equals(name)) {
 				remove(i);
 				return;
 			}
@@ -82,9 +82,9 @@ public class DistinguishedNameObjectList extends ArrayList<DistinguishedNameObje
 	 * @param code Code de l'élément recherché.
 	 * @return Élément ayant ce code ou null si l'élément n'est pas présent.
 	 */
-	public DistinguishedNameObject getFromCode(String code) {
+	DistinguishedNameObject getFromCode(String code) {
 		for(int i = 0 ; i < size() ; i++) {
-			if(get(i).dn.code.equals(code)) {
+			if(get(i).getDn().getCode().equals(code)) {
 				return get(i);
 			}
 		}

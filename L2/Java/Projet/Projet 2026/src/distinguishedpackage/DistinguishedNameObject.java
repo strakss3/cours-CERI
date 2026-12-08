@@ -1,4 +1,4 @@
-package distinguishedname;
+package distinguishedpackage;
 
 import java.io.Serializable;
 import exceptionpackage.DataError;
@@ -10,10 +10,10 @@ public class DistinguishedNameObject implements Serializable {
 	
 	/**Attribut stoquant le nom et le code du fichier / message.
 	 */
-	public DistinguishedName dn;
+	private DistinguishedName dn;
 	/**Instance d'une classe implémentant l'interface {@link InterfaceForObjectMessage} qui va stoquer les données de la transmission.
 	 */
-	public InterfaceForObjectMessage object;
+	private InterfaceForObjectMessage object;
 
 	/**Constructeur de la classe
 	 * @param object Instance d'une class implémentant l'interface {@link InterfaceForObjectMessage}.

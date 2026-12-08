@@ -1,4 +1,4 @@
-package distinguishedname;
+package distinguishedpackage;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -11,13 +11,13 @@ public class StringToBeSent implements InterfaceForObjectMessage {
 	
 	/**Texte du message.
 	 */
-	public String object;
+	private String object;
 	/**Nom du client expéditeur.
 	 */
-	public String from;
+	private String from;
 	/**Nom du client destinataire.
 	 */
-	public String dest;
+	private String dest;
 	
 	/**Constructeur sans argument : le texte est vide (null), l'expéditeur et le destinataire sont vides.
 	 */

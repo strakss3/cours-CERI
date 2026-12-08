@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 import java.util.regex.Pattern;
-import distinguishedname.*;
+import distinguishedpackage.*;
 import exceptionpackage.*;
 
 /**Interface fonctionnelle représentant une commande du client saisie dans le terminal.
@@ -31,21 +31,32 @@ public class Client {
 
 	/**Nom du client connecté au serveur.
 	 */
-	public static String CLIENT_NAME;
+	private static String CLIENT_NAME;
 	/**Instance unique de la fabrique de {@link DistinguishedNameObject} utilisée par le client.
 	 * Vaut null tant que la commande CONNECT n'a pas été exécutée.
 	 */
-	public static DistinguishedNameObjectFactory DNOF;
+	private static DistinguishedNameObjectFactory DNOF;
 	/**Indique si la lecture des commandes est en cours. Passe à false avec la commande QUIT.
 	 */
-	public static boolean RUNNING;
-
+	private static boolean RUNNING;
+	/**Attribu indicant si le client est connecté à un serveur
+	 */
 	private static boolean CONNECTED = false;
 
+	/**Socket du client pour communiquer avec le serveur
+	 */
 	private static Socket sock;
+	/**Port du socket
+	 */
 	private static int port = 6767;
+	/**Ip du serveur
+	 */
 	private static String ip = "localhost";
+	/**Output stream du socket
+	 */
 	private static ObjectOutputStream out;
+	/**Les objets reçu
+	 */
 	private static ArrayList<DistinguishedNameObject> receivedObjects = new ArrayList<>();
 
 	/**Point d'entrée du programme : affiche la bannière puis lit et exécute les commandes saisies jusqu'à la commande QUIT.
@@ -107,7 +118,25 @@ public class Client {
 				if(action != null) action.run(scan);
 				else throw new SyntaxError("This command do not exist, try HELP");
 			}
-			catch(Exception e) {
+			catch(SyntaxError e) {
+				System.err.println(e.getMessage());
+			}
+			catch (LoginError e) {
+				System.err.println(e.getMessage());
+			}
+			catch (DataError e) {
+				System.err.println(e.getMessage());
+			}
+			catch (ClientError e) {
+				System.err.println(e.getMessage());
+			}
+			catch (ServerError e) {
+				System.err.println(e.getMessage());
+			}
+			catch (ClassNotFoundException e) {
+				System.err.println(e.getMessage());
+			}
+			catch (IOException e) {
 				System.err.println(e.getMessage());
 			}
 			System.out.println();
@@ -119,7 +148,7 @@ public class Client {
 
 	/**Commande HELP : affiche la liste de toutes les commandes disponibles.
 	 */
-	public static void helpCommand() {
+	private static void helpCommand() {
 		System.out.println("HELP: display all commands");
 		System.out.println("CONNECT: connect to the server");
 		System.out.println("ADD: add String message to your list");
@@ -138,7 +167,10 @@ public class Client {
 	 * @throws ServerError Lance une exception lorsque la clé de chiffrement n'est pas dans le bon format
 	 * @throws IOException 
 	 */
-	public static void connectCommand(Scanner scan) throws ServerError, IOException, ClassNotFoundException {
+	private static void connectCommand(Scanner scan) throws ServerError, IOException, ClassNotFoundException, ClientError {
+		if (CONNECTED) {
+			throw new LoginError("vous etes deja connecte");
+		}
 		System.out.println("Connexion in progress ...");
 		System.out.println("Name:");
 		String clientName = scan.nextLine();
@@ -165,18 +197,17 @@ public class Client {
 				System.out.println("connected!!");
 				CONNECTED = true;
 			} else {
-				System.out.println("not connected");
 				CLIENT_NAME = null;
+				throw new LoginError("not connected");
 			}
 		} else {
-			System.out.println("not connected");
 			CLIENT_NAME = null;
 		}
 		Thread recvThread = new Thread(() -> {
 			try {
 				while (true) {
 					Object received = in.readObject();
-					System.out.println("DEBUG : reading an object");
+					System.out.println("<DEBUG> reading an object");
 					if (received instanceof MessageToBeSent s) {
 
 						// il faut prendre en compte le cas ou c'est le serveur qui n'accepte pas la connection
@@ -185,16 +216,17 @@ public class Client {
 						System.out.println(s.getObject());
 					} else if (received instanceof RequestToBeSent s) {
 						if (! DNOF.dnolContainsWithCode((String)s.getObject()) ) {
-							System.out.println("requested a non existant dno");
+							System.err.println("requested a non existant dno");
 							continue;
 						}
-						DistinguishedNameObject dno = DNOF.getDnoFromCode((String)s.getObject());
-						if (dno == null) {
-							System.out.println("no DNO for code/name: " + s.getObject());
+						DistinguishedNameObject dnor = DNOF.getDnoFromCode((String)s.getObject());
+						if (dnor == null) {
+							System.err.println("no DNO for code/name: " + s.getObject());
 							continue;
 						}
-						System.out.println("found a dno to send to " + s.getFrom());
-						System.out.println("the getdest of the current dno is " + s.getDest() + " ob" + s.getObject());
+						DistinguishedNameObject dno = new DistinguishedNameObject(dnor.getObject(), dnor.getDn().getName(), dnor.getDn().getCode());
+						System.out.println("Found a dno to send to " + s.getFrom());
+						System.out.println("The getdest of the current dno is " + s.getDest() + " ob " + s.getObject());
 						dno.getDn().setName(s.getFrom()); // met le nom d'utilisateur du destinataire
 						out.reset();
 						out.writeObject(dno);
@@ -207,12 +239,11 @@ public class Client {
 					}
 				}
 			} catch (IOException e) {
-				System.err.println(e);
-				System.out.println("probleme de connexion (potentiellement non initie)");
-				Thread.currentThread().interrupt();
+				System.err.println(e.getMessage());
+				System.err.println("probleme de connexion (potentiellement non initie)");
+
 			} catch (ClassNotFoundException e) {
 				System.err.println(e);
-				Thread.currentThread().interrupt();
 			}
 		});
 		recvThread.start();
@@ -224,15 +255,21 @@ public class Client {
 	 * @throws SyntaxError Lance une exception lorsque le nom ne contient pas uniquement des lettres minuscules
 	 * @throws DataError Lance une exception lorsqu'un élément porte déjà ce nom
 	 */
-	public static void addCommand(Scanner scan) throws SyntaxError, DataError {
-		System.out.println("Name:");
-		String objectName = scan.nextLine();
-		Pattern pattern = Pattern.compile("^[a-z]+$");
-		if(!pattern.matcher(objectName).matches()) throw new SyntaxError("Text name should only contains lowercase letters");
-		if(DNOF.dnolContainsWithName(objectName)) throw new DataError("An element is already named \"" + objectName + "\". Delete it first with DEL");
-		System.out.println("Text:");
-		String objectContent = scan.nextLine();
-		DNOF.createDnoFromAdd(objectName, objectContent);
+	private static void addCommand(Scanner scan) throws SyntaxError, DataError, ClientError {
+		if (CONNECTED) {
+			System.out.println("Name:");
+			String objectName = scan.nextLine();
+			Pattern pattern = Pattern.compile("^[a-z]+$");
+			if (!pattern.matcher(objectName).matches())
+				throw new SyntaxError("Text name should only contains lowercase letters");
+			if (DNOF.dnolContainsWithName(objectName))
+				throw new DataError("An element is already named \"" + objectName + "\". Delete it first with DEL");
+			System.out.println("Text:");
+			String objectContent = scan.nextLine();
+			DNOF.createDnoFromAdd(objectName, objectContent);
+		} else {
+			throw new ClientError("vous devez vous connecter d'abord");
+		}
 	}
 
 	/**Commande FILE : demande un nom puis un chemin et ajoute le fichier à la liste du client.
@@ -241,15 +278,21 @@ public class Client {
 	 * @throws SyntaxError Lance une exception lorsque le nom ne contient pas uniquement des lettres minuscules
 	 * @throws DataError Lance une exception lorsqu'un élément porte déjà ce nom ou que le fichier est introuvable
 	 */
-	public static void fileCommand(Scanner scan) throws SyntaxError, DataError {
-		System.out.println("Name:");
-		String objectName = scan.nextLine();
-		Pattern pattern = Pattern.compile("^[a-z]+$");
-		if(!pattern.matcher(objectName).matches()) throw new SyntaxError("Text name should only contains lowercase letters");
-		if(DNOF.dnolContainsWithName(objectName)) throw new DataError("An element is already named \"" + objectName + "\". Delete it first with DEL");
-		System.out.println("Path:");
-		String objectContent = scan.nextLine();
-		DNOF.createDnoFromFile(objectName, objectContent);
+	private static void fileCommand(Scanner scan) throws SyntaxError, DataError, ClientError {
+		if (CONNECTED) {
+			System.out.println("Name:");
+			String objectName = scan.nextLine();
+			Pattern pattern = Pattern.compile("^[a-z]+$");
+			if (!pattern.matcher(objectName).matches())
+				throw new SyntaxError("Text name should only contains lowercase letters");
+			if (DNOF.dnolContainsWithName(objectName))
+				throw new DataError("An element is already named \"" + objectName + "\". Delete it first with DEL");
+			System.out.println("Path:");
+			String objectContent = scan.nextLine();
+			DNOF.createDnoFromFile(objectName, objectContent);
+		} else {
+			throw new ClientError("vous devez vous connecter d'abord");
+		}
 	}
 
 	/**Commande DEL : demande un nom et supprime l'élément correspondant de la liste du client.
@@ -257,18 +300,23 @@ public class Client {
 	 * @throws SyntaxError Lance une exception lorsque le nom ne contient pas uniquement des lettres minuscules
 	 * @throws DataError Lance une exception lorsqu'aucun élément ne porte ce nom
 	 */
-	public static void delCommand(Scanner scan) throws SyntaxError, DataError {
-		System.out.println("Name:");
-		String objectName = scan.nextLine();
-		Pattern pattern = Pattern.compile("^[a-z]+$");
-		if(!pattern.matcher(objectName).matches()) throw new SyntaxError("Text name should only contains lowercase letters");
-		DNOF.removeDnoFromName(objectName);
-		System.out.println(objectName + " successfully deleted");
+	private static void delCommand(Scanner scan) throws SyntaxError, DataError, ClientError {
+		if (CONNECTED) {
+			System.out.println("Name:");
+			String objectName = scan.nextLine();
+			Pattern pattern = Pattern.compile("^[a-z]+$");
+			if (!pattern.matcher(objectName).matches())
+				throw new SyntaxError("Text name should only contains lowercase letters");
+			DNOF.removeDnoFromName(objectName);
+			System.out.println(objectName + " successfully deleted");
+		} else {
+			throw new ClientError("vous devez vous connecter d'abord");
+		}
 	}
 
 	/**Commande LIST : génère la liste des {@link DistinguishedName} du client afin de la synchroniser avec celle du serveur.
 	 */
-	public static void listCommand() throws IOException {
+	private static void listCommand() throws IOException, ClientError {
 		if (CONNECTED) {
 			DistinguishedNameList dnl = DNOF.generateDnl();
 			synchronized (out) {
@@ -277,15 +325,19 @@ public class Client {
 				out.flush();
 			}
 		} else {
-			System.out.println("vous devez vous connecter d'abord");
+			throw new ClientError("vous devez vous connecter d'abord");
 		}
 
 	}
 
 	/**Commande DISPLAY : affiche le contenu de la liste du client.
 	 */
-	public static void displayCommand() {
-		DNOF.displayDnol();
+	private static void displayCommand() throws ClientError {
+		if (CONNECTED) {
+			DNOF.displayDnol();
+		} else {
+			throw new ClientError("vous devez vous connecter d'abord");
+		}
 	}
 
 	/**Commande GET : demande un code et le client d'origine, récupère l'objet correspondant
@@ -294,7 +346,7 @@ public class Client {
 	 * @throws DataError Lance une exception lorsque le téléchargement du fichier échoue
 	 * @throws IOException 
 	 */
-	public static void getCommand(Scanner scan) throws DataError, IOException {
+	private static void getCommand(Scanner scan) throws DataError, IOException, ClientError {
 		if (CONNECTED) {
 			System.out.println("Code:");
 			String code = scan.nextLine();
@@ -311,7 +363,7 @@ public class Client {
 				out.flush();
 			}
 		} else {
-			System.out.println("vous devez vous connecter d'abord");
+			throw new ClientError("vous devez vous connecter d'abord");
 		}
 
 	}
@@ -320,7 +372,7 @@ public class Client {
 	 * @param scan Scanner de lecture des saisies de l'utilisateur
 	 * @throws IOException 
 	 */
-	public static void privateCommand(Scanner scan) throws IOException {
+	private static void privateCommand(Scanner scan) throws IOException, ClientError {
 		if (CONNECTED) {
 			System.out.println("Message:");
 			String msg = scan.nextLine();
@@ -337,14 +389,13 @@ public class Client {
 				out.flush();
 			}
 		} else {
-			System.out.println("vous devez vous connecter d'abord");
+			throw new ClientError("vous devez vous connecter d'abord");
 		}
-
 	}
 
 	/**Commande QUIT : arrête la lecture des commandes et ferme la connexion avec le serveur.
 	 */
-	public static void quitCommand() throws IOException {
+	private static void quitCommand() throws IOException {
 		RUNNING = false;
 		if (CONNECTED) {
 			System.out.println("Closing connection with server...");

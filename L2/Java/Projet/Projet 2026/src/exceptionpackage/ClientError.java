@@ -9,7 +9,6 @@ public class ClientError extends Exception {
 	 */
 	public ClientError() {
 	}
-
 	
 	/**Constructeur avec message d'erreur
 	 * @param message Message d'erreur avec arborescence des erreurs

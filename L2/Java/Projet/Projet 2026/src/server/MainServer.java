@@ -1,38 +1,60 @@
 package server;
 
-import java.awt.desktop.SystemSleepEvent;
 import java.io.*;
-import java.lang.reflect.Array;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-
-import distinguishedname.DistinguishedName;
-import distinguishedname.DistinguishedNameList;
-import distinguishedname.DistinguishedNameObject;
-import distinguishedname.MessageToBeSent;
-import distinguishedname.RequestToBeSent;
-import distinguishedname.StringToBeSent;
 import exceptionpackage.LoginError;
 import exceptionpackage.ServerError;
-
 import java.io.Serializable;
 import java.util.Objects;
+import distinguishedpackage.DistinguishedNameList;
+import distinguishedpackage.DistinguishedNameObject;
+import distinguishedpackage.MessageToBeSent;
+import distinguishedpackage.RequestToBeSent;
 
+/**Sert à stoquer les informations concernant les clients
+ * @param <A> argument du quintuplet
+ * @param <B> argument du quintuplet
+ * @param <C> argument du quintuplet
+ * @param <D> argument du quintuplet
+ * @param <E> argument du quintuplet
+ */
 class Quintuplet<A, B, C, D, E> implements Serializable {
 	private static final long serialVersionUID = 1L;
-	
+    /**
+     * premier argument
+     */
     private A first;
+    /**
+     * deuxieme argument
+     */
     private B second;
+    /**
+     * troisieme argument
+     */
     private C third;
+    /**
+     * qutrieme argument
+     */
     private D fourth;
+    /**
+     * cinquieme argument
+     */
     private E fifth;
 
-    public Quintuplet(A first, B second, C third, D fourth, E fifth) {
+    /**
+     * seul constructeur de cette classe
+     * @param first
+     * @param second
+     * @param third
+     * @param fourth
+     * @param fifth
+     */
+    Quintuplet(A first, B second, C third, D fourth, E fifth) {
         this.first = first;
         this.second = second;
         this.third = third;
@@ -40,17 +62,17 @@ class Quintuplet<A, B, C, D, E> implements Serializable {
         this.fifth = fifth;
     }
 
-    public A getFirst()  { return first; }
-    public B getSecond() { return second; }
-    public C getThird()  { return third; }
-    public D getFourth() { return fourth; }
-    public E getFifth()  { return fifth; }
+    A getFirst()  { return first; }
+    B getSecond() { return second; }
+    C getThird()  { return third; }
+    D getFourth() { return fourth; }
+    E getFifth()  { return fifth; }
 
-    public void setFirst(A first)    { this.first = first; }
-    public void setSecond(B second)  { this.second = second; }
-    public void setThird(C third)    { this.third = third; }
-    public void setFourth(D fourth)  { this.fourth = fourth; }
-    public void setFifth(E fifth)    { this.fifth = fifth; }
+    void setFirst(A first)    { this.first = first; }
+    void setSecond(B second)  { this.second = second; }
+    void setThird(C third)    { this.third = third; }
+    void setFourth(D fourth)  { this.fourth = fourth; }
+    void setFifth(E fifth)    { this.fifth = fifth; }
 
     @Override
     public boolean equals(Object o) {
@@ -66,47 +88,32 @@ class Quintuplet<A, B, C, D, E> implements Serializable {
         return Objects.hash(first, second, third, fourth, fifth);
     }
 
+    /**
+     * renvoie la representation de l'objet sous forme de chaine de charactere
+     * @return
+     */
     @Override
     public String toString() {
         return "(" + first + ", " + second + ", " + third + ", " + fourth + ", " + fifth + ")";
     }
 }
 
-class Pair<T1, T2> {
-    private T1 first;
-    private T2 second;
-    public Pair(T1 f, T2 s) {
-        first = f;
-        second = s;
-    }
-
-    public T2 getSecond() {
-        return second;
-    }
-
-    public void setSecond(T2 second) {
-        this.second = second;
-    }
-
-    public T1 getFirst() {
-        return first;
-    }
-
-    public void setFirst(T1 first) {
-        this.first = first;
-    }
-}
-
-
-
+/**Point d'entré du serveur
+ */
 public class MainServer {
-    static HashMap<String, Quintuplet<Socket, DistinguishedNameList, ArrayList<MessageToBeSent>, ArrayList<RequestToBeSent>, ArrayList<DistinguishedNameObject>>> global = new HashMap<>();
+    /**
+     * structure de donnes principale permettant de stocker tout ce que doit connaitre le serveur
+     */
+    private static HashMap<String, Quintuplet<Socket, DistinguishedNameList, ArrayList<MessageToBeSent>, ArrayList<RequestToBeSent>, ArrayList<DistinguishedNameObject>>> global = new HashMap<>();
 
+    /**
+     * point d'entre du serveur
+     * @param args Arguments du programme
+     */
     public static void main(String[] args) {
         System.out.println("server");
 
-        try {
-            ServerSocket servSock = new ServerSocket();
+        try(ServerSocket servSock = new ServerSocket()) {
             Socket sock;
 
 
@@ -147,8 +154,14 @@ public class MainServer {
 
     }
 
-
-    static void handleDialog(Socket sock) throws IOException, ClassNotFoundException, LoginError {
+    /**
+     * gere les connexion de nouveaux clients
+     * @param sock socket associee au client
+     * @throws IOException
+     * @throws ClassNotFoundException lance une exception si il y a une conversion d'un objet vers une classe qui n'existe pas
+     * @throws LoginError lance une exception si un client ne peut pas se connecter avec le nom d'utilisateur qu'il a choisi
+     */
+    private static void handleDialog(Socket sock) throws IOException, ClassNotFoundException, LoginError {
         System.out.println(sock.toString());
 
         Thread recvThread = new Thread(() -> {
@@ -267,7 +280,12 @@ public class MainServer {
 
     }
 
-    static void startSendThread(ObjectOutputStream out, String me) {
+    /**
+     * fonction appele depuis {@link handleDialog}, son role est d'envoyer des objets depuis le serveur vers un client
+     * @param out flux de sortie du socket du client
+     * @param me nom d'utilisateur du client
+     */
+    private static void startSendThread(ObjectOutputStream out, String me) {
         new Thread(() -> {
             try {
                 while (true) {

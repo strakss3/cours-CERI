@@ -1,4 +1,4 @@
-package distinguishedname;
+package distinguishedpackage;
 
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -15,19 +15,19 @@ public class DistinguishedNameObjectFactory {
 
 	/**Nom du client, enregistré comme expéditeur des objets créés.
 	 */
-	public static String USER_NAME;
+	private static String USER_NAME;
 	/**Instance unique de la fabrique.
 	 */
-	public static DistinguishedNameObjectFactory DNOF;
+	private static DistinguishedNameObjectFactory DNOF;
 	/**Algorithme de chiffrement utilisé pour obtenir le code d'un nom.
 	 */
-	public final Encryption method;
+	private final Encryption method;
 	/**Liste de tous les {@link DistinguishedNameObject} créés par le client.
 	 */
-	public DistinguishedNameObjectList dnol;
+	private DistinguishedNameObjectList dnol;
 	/**Table associant le nom d'un algorithme de chiffrement ({@code "Cesar"} ou {@code "Vigenere"}) à sa méthode de fabrication.
 	 */
-	public final HashMap<String, EncryptionCreator> encryptionMap = new HashMap<String, EncryptionCreator>();
+	private final HashMap<String, EncryptionCreator> encryptionMap = new HashMap<String, EncryptionCreator>();
 
 	/**Renvoie l'instance unique de la fabrique et la crée lors du premier appel.
 	 * Les paramètres ne sont utilisés que lors de cette première création.
@@ -50,7 +50,7 @@ public class DistinguishedNameObjectFactory {
 	 * @param encryptionKey Clé de l'algorithme de chiffrement sous format de String.
 	 * @throws ServerError Lance une exception lorsque la clé de chiffrement n'est pas dans le bon format.
 	 */
-	public DistinguishedNameObjectFactory(String userName, String encryptionMethod, String encryptionKey) throws ServerError {
+	private DistinguishedNameObjectFactory(String userName, String encryptionMethod, String encryptionKey) throws ServerError {
 		this.dnol = new DistinguishedNameObjectList();
 		USER_NAME = userName;
 		encryptionMap.put("Cesar", key -> new Cesar(key));
