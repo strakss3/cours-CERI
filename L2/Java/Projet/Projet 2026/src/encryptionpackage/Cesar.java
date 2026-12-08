@@ -9,7 +9,7 @@ import exceptionpackage.ServerError;
  */
 public class Cesar implements Encryption {
 
-	/**Clé de chiffrement compris entre 1 et 26
+	/**Clé de chiffrement compris entre 1 et 25
 	 */
 	private final int key;
 	/**Alphabet pour appliquer le décalage
@@ -17,12 +17,12 @@ public class Cesar implements Encryption {
 	private static final String ALPHABET = "abcdefghijklmnopqrstuvwxyz";
 
 	/**Constructeur d'un algorithme de César selon une clé donnée
-	 * @param key Clé de chiffrement compris entre 1 et 26 sous format de String
-	 * @throws ServerError Lance une exception lorsque le paramètre n'est pas un String d'un chiffre compris entre 1 et 26
+	 * @param key Clé de chiffrement compris entre 1 et 25 sous format de String
+	 * @throws ServerError Lance une exception lorsque le paramètre n'est pas un String d'un chiffre compris entre 1 et 25
 	 */
 	public Cesar(String key) throws ServerError {
-		Pattern pattern = Pattern.compile("^([1-9]|1[0-9]|2[0-6])$");
-		if(!pattern.matcher(key).find()) throw new ServerError("Encryption key should be a number between 1 and 26");
+		Pattern pattern = Pattern.compile("^([1-9]|1[0-9]|2[0-5])$");
+		if(!pattern.matcher(key).matches()) throw new ServerError("Encryption key should be a number between 1 and 25");
 		this.key = Integer.parseInt(key);
 	}
 

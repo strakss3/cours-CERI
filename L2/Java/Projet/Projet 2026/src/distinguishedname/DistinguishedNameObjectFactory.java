@@ -57,7 +57,7 @@ public class DistinguishedNameObjectFactory {
 		encryptionMap.put("Vigenere", key -> new Vigenere(key));
 		EncryptionCreator creator = encryptionMap.get(encryptionMethod);
 		if(creator == null) {
-			//throw bla bla
+			throw new ServerError("This encryption algorith do not exist");
 		}
 		method = creator.create(encryptionKey);
 

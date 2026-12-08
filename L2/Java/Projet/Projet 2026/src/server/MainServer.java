@@ -186,8 +186,16 @@ public class MainServer {
                     System.out.println("reading an object");
                     synchronized (global) {
                         if (received instanceof MessageToBeSent s) { // recoie un message prive
-                            global.get(s.getDest()).getThird().add(s);
-                            System.out.println("recoie message");
+                            if (s.getDest().equals("SERVER") && s.getObject().equals("QUIT")) {
+                                // le client quite le serveur
+                                global.remove(s.getFrom());
+                                System.out.println(s.getFrom() + " s'est deconnecte");
+                                sock.close();
+                                Thread.currentThread().interrupt();
+                            } else {
+                                global.get(s.getDest()).getThird().add(s);
+                                System.out.println("recoie message");
+                            }
                         } else if (received instanceof DistinguishedNameList s) { // recoie une synchronization de DNL (commande LIST)
                             global.get(userName).setSecond(s);
                             System.out.println("recoie dnl");

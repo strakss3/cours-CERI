@@ -5,6 +5,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
 import java.util.regex.Pattern;
@@ -43,6 +44,7 @@ public class Client {
 	private static int port = 6767;
 	private static String ip = "localhost";
 	private static ObjectOutputStream out;
+	private static ArrayList<DistinguishedNameObject> receivedObjects = new ArrayList<>();
 
 	/**Point d'entrée du programme : affiche la bannière puis lit et exécute les commandes saisies jusqu'à la commande QUIT.
 	 * Les erreurs sont affichées sur la sortie d'erreur sans arrêter le programme.
@@ -72,6 +74,30 @@ public class Client {
 		RUNNING = true;
 		while(RUNNING) {
 			try {
+				while (! receivedObjects.isEmpty()) {
+					DistinguishedNameObject s = receivedObjects.removeFirst();
+					System.out.println();
+					System.out.println("Data received...");
+					System.out.println("Would you like to (D)ownload or (V)iew the data ? ");
+					String input = scan.nextLine();
+					switch (input.toLowerCase()) {
+						case "v":
+							System.out.println();
+							s.getObject().display();
+							break;
+
+						case "d":
+							System.out.println("File name:");
+							input = scan.nextLine();
+							s.downloadObject(input);
+							System.out.println("File successfully downloaded...");
+							break;
+
+						default:
+							System.out.println("Input not supported...");
+							break;
+					}
+				}
 				System.out.print(">");
 				command = scan.nextLine().trim().toUpperCase();
 				if(command.isEmpty()) continue;
@@ -155,26 +181,8 @@ public class Client {
 						out.flush();
 
 					} else if (received instanceof DistinguishedNameObject s) {
-						System.out.println();
-						System.out.println("Data received...");
-						System.out.println("Would you like to (D)ownload or (V)iew the data ? ");
-						String input = scan.nextLine();
-						switch (input.toLowerCase()) {
-						case "v":
-							System.out.println();
-							s.getObject().display();
-							break;
-
-						case "d":
-							System.out.println("File name:");
-							input = scan.nextLine();
-							s.downloadObject(input);
-							System.out.println("File successfully downloaded...");
-							break;
-
-						default:
-							System.out.println("Input not supported...");
-							break;
+						synchronized (receivedObjects) {
+							receivedObjects.add(s);
 						}
 					}
 				}
@@ -184,9 +192,6 @@ public class Client {
 			} catch (ClassNotFoundException e) {
 				System.err.println(e);
 				Thread.currentThread().interrupt();
-			}
-			catch(DataError e) {
-				
 			}
 		});
 		recvThread.start();
@@ -202,7 +207,7 @@ public class Client {
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
 		Pattern pattern = Pattern.compile("^[a-z]+$");
-		if(!pattern.matcher(objectName).find()) throw new SyntaxError("Text name should only contains lowercase letters");
+		if(!pattern.matcher(objectName).matches()) throw new SyntaxError("Text name should only contains lowercase letters");
 		if(DNOF.dnolContainsWithName(objectName)) throw new DataError("An element is already named \"" + objectName + "\". Delete it first with DEL");
 		System.out.println("Text:");
 		String objectContent = scan.nextLine();
@@ -219,7 +224,7 @@ public class Client {
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
 		Pattern pattern = Pattern.compile("^[a-z]+$");
-		if(!pattern.matcher(objectName).find()) throw new SyntaxError("Text name should only contains lowercase letters");
+		if(!pattern.matcher(objectName).matches()) throw new SyntaxError("Text name should only contains lowercase letters");
 		if(DNOF.dnolContainsWithName(objectName)) throw new DataError("An element is already named \"" + objectName + "\". Delete it first with DEL");
 		System.out.println("Path:");
 		String objectContent = scan.nextLine();
@@ -235,7 +240,7 @@ public class Client {
 		System.out.println("Name:");
 		String objectName = scan.nextLine();
 		Pattern pattern = Pattern.compile("^[a-z]+$");
-		if(!pattern.matcher(objectName).find()) throw new SyntaxError("Text name should only contains lowercase letters");
+		if(!pattern.matcher(objectName).matches()) throw new SyntaxError("Text name should only contains lowercase letters");
 		DNOF.removeDnoFromName(objectName);
 		System.out.println(objectName + " successfully deleted");
 	}
@@ -303,8 +308,19 @@ public class Client {
 
 	/**Commande QUIT : arrête la lecture des commandes et ferme la connexion avec le serveur.
 	 */
-	public static void quitCommand() {
+	public static void quitCommand() throws IOException {
 		RUNNING = false;
 		System.out.println("Closing connection with server...");
+
+		MessageToBeSent m = new MessageToBeSent();
+		m.setDest("SERVER");
+		m.setFrom(CLIENT_NAME);
+		m.setObject("QUIT");
+		synchronized (out) {
+			out.reset();
+			out.writeObject(m);
+			out.flush();
+		}
+		sock.close();
 	}
 }
