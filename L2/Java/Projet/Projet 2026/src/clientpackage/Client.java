@@ -21,7 +21,7 @@ interface Command {
 	 * @throws ClientError Lance une exception lorsque la commande échoue côté client
 	 * @throws ServerError Lance une exception lorsque la commande échoue côté serveur
 	 */
-	void run(Scanner scan) throws ClientError, ServerError, IOException;
+	void run(Scanner scan) throws ClientError, ServerError, IOException, ClassNotFoundException;
 }
 
 /**Programme client en ligne de commande permettant de gérer sa liste de messages et de fichiers chiffrés.
@@ -39,6 +39,8 @@ public class Client {
 	/**Indique si la lecture des commandes est en cours. Passe à false avec la commande QUIT.
 	 */
 	public static boolean RUNNING;
+
+	private static boolean CONNECTED = false;
 
 	private static Socket sock;
 	private static int port = 6767;
@@ -136,7 +138,7 @@ public class Client {
 	 * @throws ServerError Lance une exception lorsque la clé de chiffrement n'est pas dans le bon format
 	 * @throws IOException 
 	 */
-	public static void connectCommand(Scanner scan) throws ServerError, IOException {
+	public static void connectCommand(Scanner scan) throws ServerError, IOException, ClassNotFoundException {
 		System.out.println("Connexion in progress ...");
 		System.out.println("Name:");
 		String clientName = scan.nextLine();
@@ -147,6 +149,9 @@ public class Client {
 		InetSocketAddress serverIpAddrAndPort = new InetSocketAddress(ip, port);
 		sock.connect(serverIpAddrAndPort);
 
+
+		ObjectInputStream in = new ObjectInputStream(sock.getInputStream());
+
 		MessageToBeSent hello = new MessageToBeSent();
 		hello.setFrom(clientName);
 
@@ -154,13 +159,28 @@ public class Client {
 		out.writeObject(hello);
 		out.flush();
 
+		Object r = in.readObject();
+		if (r instanceof MessageToBeSent s ) {
+			if (s.getObject().equals("CONNECTED")) {
+				System.out.println("connected!!");
+				CONNECTED = true;
+			} else {
+				System.out.println("not connected");
+				CLIENT_NAME = null;
+			}
+		} else {
+			System.out.println("not connected");
+			CLIENT_NAME = null;
+		}
 		Thread recvThread = new Thread(() -> {
 			try {
-				ObjectInputStream in = new ObjectInputStream(sock.getInputStream());
 				while (true) {
 					Object received = in.readObject();
 					System.out.println("DEBUG : reading an object");
 					if (received instanceof MessageToBeSent s) {
+
+						// il faut prendre en compte le cas ou c'est le serveur qui n'accepte pas la connection
+
 						System.out.println("New message from " + s.getFrom());
 						System.out.println(s.getObject());
 					} else if (received instanceof RequestToBeSent s) {
@@ -188,6 +208,7 @@ public class Client {
 				}
 			} catch (IOException e) {
 				System.err.println(e);
+				System.out.println("probleme de connexion (potentiellement non initie)");
 				Thread.currentThread().interrupt();
 			} catch (ClassNotFoundException e) {
 				System.err.println(e);
@@ -248,12 +269,17 @@ public class Client {
 	/**Commande LIST : génère la liste des {@link DistinguishedName} du client afin de la synchroniser avec celle du serveur.
 	 */
 	public static void listCommand() throws IOException {
-		DistinguishedNameList dnl = DNOF.generateDnl();
-		synchronized (out) {
-			out.reset();
-			out.writeObject(dnl);
-			out.flush();
+		if (CONNECTED) {
+			DistinguishedNameList dnl = DNOF.generateDnl();
+			synchronized (out) {
+				out.reset();
+				out.writeObject(dnl);
+				out.flush();
+			}
+		} else {
+			System.out.println("vous devez vous connecter d'abord");
 		}
+
 	}
 
 	/**Commande DISPLAY : affiche le contenu de la liste du client.
@@ -269,20 +295,25 @@ public class Client {
 	 * @throws IOException 
 	 */
 	public static void getCommand(Scanner scan) throws DataError, IOException {
-		System.out.println("Code:");
-		String code = scan.nextLine();
-		System.out.println("From:");
-		String dest = scan.nextLine();
+		if (CONNECTED) {
+			System.out.println("Code:");
+			String code = scan.nextLine();
+			System.out.println("From:");
+			String dest = scan.nextLine();
 
-		RequestToBeSent req = new RequestToBeSent();
-		req.setObject(code);
-		req.setFrom(CLIENT_NAME);
-		req.setDest(dest);
-		synchronized (out) {
-			out.reset();
-			out.writeObject(req);
-			out.flush();
+			RequestToBeSent req = new RequestToBeSent();
+			req.setObject(code);
+			req.setFrom(CLIENT_NAME);
+			req.setDest(dest);
+			synchronized (out) {
+				out.reset();
+				out.writeObject(req);
+				out.flush();
+			}
+		} else {
+			System.out.println("vous devez vous connecter d'abord");
 		}
+
 	}
 
 	/**Commande PRIVATE : envoie un message privé à un autre client.
@@ -290,37 +321,46 @@ public class Client {
 	 * @throws IOException 
 	 */
 	public static void privateCommand(Scanner scan) throws IOException {
-		System.out.println("Message:");
-		String msg = scan.nextLine();
-		System.out.println("To:");
-		String dest = scan.nextLine();
+		if (CONNECTED) {
+			System.out.println("Message:");
+			String msg = scan.nextLine();
+			System.out.println("To:");
+			String dest = scan.nextLine();
 
-		MessageToBeSent m = new MessageToBeSent();
-		m.setDest(dest);
-		m.setFrom(CLIENT_NAME);
-		m.setObject(msg);
-		synchronized (out) {
-			out.reset();
-			out.writeObject(m);
-			out.flush();
+			MessageToBeSent m = new MessageToBeSent();
+			m.setDest(dest);
+			m.setFrom(CLIENT_NAME);
+			m.setObject(msg);
+			synchronized (out) {
+				out.reset();
+				out.writeObject(m);
+				out.flush();
+			}
+		} else {
+			System.out.println("vous devez vous connecter d'abord");
 		}
+
 	}
 
 	/**Commande QUIT : arrête la lecture des commandes et ferme la connexion avec le serveur.
 	 */
 	public static void quitCommand() throws IOException {
 		RUNNING = false;
-		System.out.println("Closing connection with server...");
+		if (CONNECTED) {
+			System.out.println("Closing connection with server...");
 
-		MessageToBeSent m = new MessageToBeSent();
-		m.setDest("SERVER");
-		m.setFrom(CLIENT_NAME);
-		m.setObject("QUIT");
-		synchronized (out) {
-			out.reset();
-			out.writeObject(m);
-			out.flush();
+			MessageToBeSent m = new MessageToBeSent();
+			m.setDest("SERVER");
+			m.setFrom(CLIENT_NAME);
+			m.setObject("QUIT");
+			synchronized (out) {
+				out.reset();
+				out.writeObject(m);
+				out.flush();
+			}
+			sock.close();
 		}
-		sock.close();
+		System.out.println("exiting...");
+
 	}
 }

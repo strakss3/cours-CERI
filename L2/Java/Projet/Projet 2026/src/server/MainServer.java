@@ -18,6 +18,7 @@ import distinguishedname.MessageToBeSent;
 import distinguishedname.RequestToBeSent;
 import distinguishedname.StringToBeSent;
 import exceptionpackage.LoginError;
+import exceptionpackage.ServerError;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -179,6 +180,13 @@ public class MainServer {
                 }
                 System.out.println(userName + " connected!");
 
+                MessageToBeSent ack = new MessageToBeSent();
+                ack.setDest(userName);
+                ack.setObject("CONNECTED");
+                out.reset();
+                out.writeObject(ack);
+                out.flush();
+
                 startSendThread(out, userName);
 
                 while (true) {
@@ -211,6 +219,12 @@ public class MainServer {
 //                            global.get(s.getDn().getName()).getFifth().add(s);
                             System.out.println("recoie dno");
                         } else if (received instanceof RequestToBeSent s) { // fait une demande pour recevoir une DNO
+                            if (global.get(s.getDest()) == null) {
+                                // pas de destinataire
+
+                                throw new ServerError("unkown destination");
+
+                            }
                             global.get(s.getDest()).getFourth().add(s);
                             System.out.println("recoie dnorequest");
                         }
@@ -228,13 +242,20 @@ public class MainServer {
                 out.reset();
                 out.writeObject(m);
                 out.flush();
-                Thread.currentThread().interrupt();
+//                Thread.currentThread().interrupt();
             } catch (ClassNotFoundException e) {
                 System.err.println("la classe n'est pas trouve, c'est pas normal");
                 Thread.currentThread().interrupt();
             } catch (IOException e) {
                 System.err.println("probleme avec l'IO");
                 Thread.currentThread().interrupt();
+            } catch (ServerError e) {
+                MessageToBeSent m = new MessageToBeSent();
+                m.setObject("unkown destination");
+                m.setFrom("SERVER");
+                out.reset();
+                out.writeObject(m);
+                out.flush();
             }
         } catch (IOException e) {
                 System.err.println("probleme avec l'IO");

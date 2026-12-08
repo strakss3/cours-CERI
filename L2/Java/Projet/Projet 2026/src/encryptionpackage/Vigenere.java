@@ -25,7 +25,7 @@ public class Vigenere implements Encryption {
 	 */
 	public Vigenere(String key) throws ServerError {
 		Pattern pattern = Pattern.compile("^[a-z]+$");
-		if(!pattern.matcher(key).matches()) throw new ServerError("Encryption key should contains lowercase letters from a to z");
+		if(!pattern.matcher(key).find()) throw new ServerError("Encryption key should contains lowercase letters from a to z");
 		this.key = key;
 	}
 
