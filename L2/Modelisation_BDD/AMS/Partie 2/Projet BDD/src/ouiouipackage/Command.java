@@ -6,6 +6,7 @@ import java.util.Scanner;
 
 import tablepackage.Adherant;
 import tablepackage.Coach;
+import tablepackage.HabilitationCoach;
 
 public abstract class Command {
 
@@ -42,7 +43,9 @@ public abstract class Command {
 		System.out.print("RIB: ");
 		String rib = Connexion.SCAN.nextLine();
 		
-		//Faire le SELECT pour voir les formules
+		System.out.println("Liste des formules:");
+		Connexion.GESTION.displayTable("Formule");
+		
 		System.out.print("Formule: ");
 		int formule = Integer.parseInt(Connexion.SCAN.nextLine());
 
@@ -56,13 +59,20 @@ public abstract class Command {
 		System.out.print("Prenom: ");
 		String lastName = Connexion.SCAN.nextLine();
 		
-		//Faire le SELECT pour voir les habilitations
+		System.out.println("Liste des habilitations déjà existantes:");
+		Connexion.GESTION.execute("SELECT DISTINCT habilitaion FROM Habilitation_coach ORDER BY habilitation;");
+
+		System.out.println("Habilitations:");
+		String[] habilitationArray = Connexion.SCAN.nextLine().split(" ");
 		
-		//Faire la liste des halibitations
-		//Faire l'autre nouvelle entrée pour la DM coach ->-> habilitation
-		
-		Coach newEntry = new Coach();
+		Coach newEntry = new Coach(0, name, lastName);
 		Connexion.GESTION.insert(newEntry, "Coach");
+	
+		int idCoach = 0;	//trouver un moyen d'avoir l'id du coach
+		
+		for(String habilitation : habilitationArray) {
+			Connexion.GESTION.insert(new HabilitationCoach(idCoach, habilitation), "Habilitation_coach");
+		}
 	}
 
 	static void checkCustomer() throws SQLException {
