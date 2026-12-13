@@ -1,7 +1,10 @@
 package ouiouipackage;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Scanner;
+
+import tablepackage.Adherant;
 
 public abstract class Command {
 
@@ -38,11 +41,12 @@ public abstract class Command {
 		System.out.print("RIB: ");
 		String rib = scan.next();
 		System.out.print("Formule: ");
-		String formule = scan.next();
-		
-		String sql = "INSERT INTO "
-				+ "Adherant(nom, prenom, adresse, email, RIB, id_formule, date_insciptn) "
-				+ "VALUES (" + name + "," + lastName + "," + address + "," + email + "," + rib + "," + formule + ",CURRENT_DATE)";
+		int formule = Integer.parseInt(scan.nextLine());
+
+		//A changer...
+		Adherant a = new Adherant(0, name, lastName, address, email, rib, formule, LocalDate.now(), null, null);
+		Gestion g = new Gestion();
+		g.insert(a, "Adherant");
 	}
 
 	static void createCoach(Scanner scan) throws SQLException {
@@ -72,11 +76,11 @@ public abstract class Command {
 	static void loanArticle(Scanner scan) throws SQLException {
 		System.out.println("loanArticle");
 	}
-	
+
 	static void returnArticle(Scanner scan) throws SQLException {
 		System.out.println("returnArticle");
 	}
-	
+
 	static void quit() {
 		System.out.println("Closing program...");
 		Connexion.RUNNING = false;
