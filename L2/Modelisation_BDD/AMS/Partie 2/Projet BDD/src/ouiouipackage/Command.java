@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Scanner;
 
 import tablepackage.Adherant;
+import tablepackage.Coach;
 
 public abstract class Command {
 
@@ -12,72 +13,83 @@ public abstract class Command {
 
 	static void generateHashMap() throws SQLException {
 		MAP_COMMAND = new HashMap<String, CommandCreator>();
-		MAP_COMMAND.put("HELP", scan -> help());
-		MAP_COMMAND.put("CREATE CUSTOMER", scan -> Command.createCustomer(scan));
-		MAP_COMMAND.put("CREATE COACH", scan -> Command.createCoach(scan));
-		MAP_COMMAND.put("CHECK CUSTOMER", scan -> Command.checkCustomer(scan));
-		MAP_COMMAND.put("CHECK COACH", scan -> Command.checkCoach(scan));
-		MAP_COMMAND.put("BOOK SESSION", scan -> Command.bookSession(scan));
-		MAP_COMMAND.put("CHECK SESSION", scan -> Command.checkSession(scan));
-		MAP_COMMAND.put("CANCEL SESSION", scan -> Command.cancelSession(scan));
-		MAP_COMMAND.put("LOAN ARTICLE", scan -> Command.loanArticle(scan));
-		MAP_COMMAND.put("RETURN ARTICLE", scan -> Command.returnArticle(scan));
-		MAP_COMMAND.put("QUIT", scan -> Command.quit());
+		MAP_COMMAND.put("HELP", Command::help);
+		MAP_COMMAND.put("CREATE CUSTOMER", Command::createCustomer);
+		MAP_COMMAND.put("CREATE COACH", Command::createCoach);
+		MAP_COMMAND.put("CHECK CUSTOMER", Command::checkCustomer);
+		MAP_COMMAND.put("CHECK COACH", Command::checkCoach);
+		MAP_COMMAND.put("BOOK SESSION", Command::bookSession);
+		MAP_COMMAND.put("CHECK SESSION", Command::checkSession);
+		MAP_COMMAND.put("CANCEL SESSION", Command::cancelSession);
+		MAP_COMMAND.put("LOAN ARTICLE", Command::loanArticle);
+		MAP_COMMAND.put("RETURN ARTICLE", Command::returnArticle);
+		MAP_COMMAND.put("QUIT", Command::quit);
 	}
 
 	static void help() {
 		System.out.println("help");
 	}
 
-	static void createCustomer(Scanner scan) throws SQLException {
+	static void createCustomer() throws SQLException, NumberFormatException {
 		System.out.print("Nom: ");
-		String name = scan.next();
+		String name = Connexion.SCAN.nextLine();
 		System.out.print("Prenom: ");
-		String lastName = scan.next();
+		String lastName = Connexion.SCAN.nextLine();
 		System.out.print("Adresse: ");
-		String address = scan.next();
+		String address = Connexion.SCAN.nextLine();
 		System.out.print("Email: ");
-		String email = scan.next();
+		String email = Connexion.SCAN.nextLine();
 		System.out.print("RIB: ");
-		String rib = scan.next();
+		String rib = Connexion.SCAN.nextLine();
+		
+		//Faire le SELECT pour voir les formules
 		System.out.print("Formule: ");
-		int formule = Integer.parseInt(scan.nextLine());
+		int formule = Integer.parseInt(Connexion.SCAN.nextLine());
 
-		//A changer...
-		Adherant a = new Adherant(0, name, lastName, address, email, rib, formule, LocalDate.now(), null, null);
-		Gestion g = new Gestion();
-		g.insert(a, "Adherant");
+		Adherant newEntry = new Adherant(0, name, lastName, address, email, rib, formule, LocalDate.now(), null, null);
+		Connexion.GESTION.insert(newEntry, "Adherant");
 	}
 
-	static void createCoach(Scanner scan) throws SQLException {
-		System.out.println("createCoach");
+	static void createCoach() throws SQLException {
+		System.out.print("Nom: ");
+		String name = Connexion.SCAN.nextLine();
+		System.out.print("Prenom: ");
+		String lastName = Connexion.SCAN.nextLine();
+		
+		//Faire le SELECT pour voir les habilitations
+		
+		//Faire la liste des halibitations
+		//Faire l'autre nouvelle entrée pour la DM coach ->-> habilitation
+		
+		Coach newEntry = new Coach();
+		Connexion.GESTION.insert(newEntry, "Coach");
 	}
 
-	static void checkCustomer(Scanner scan) throws SQLException {
+	static void checkCustomer() throws SQLException {
 		System.out.println("checkCustomer");
 	}
 
-	static void checkCoach(Scanner scan) throws SQLException {
+	static void checkCoach() throws SQLException {
 		System.out.println("checkCoach");
 	}
 
-	static void bookSession(Scanner scan) throws SQLException {
+	static void bookSession() throws SQLException {
 		System.out.println("bookSession");
 	}
 
-	static void checkSession(Scanner scan) throws SQLException {
+	static void checkSession() throws SQLException {
 		System.out.println("bookSession");
 	}
 
-	static void cancelSession(Scanner scan) throws SQLException {
+	static void cancelSession() throws SQLException {
 		System.out.println("bookSession");
 	}
 
-	static void loanArticle(Scanner scan) throws SQLException {
+	static void loanArticle() throws SQLException {
 		System.out.println("loanArticle");
 	}
 
-	static void returnArticle(Scanner scan) throws SQLException {
+	static void returnArticle() throws SQLException {
 		System.out.println("returnArticle");
 	}
 

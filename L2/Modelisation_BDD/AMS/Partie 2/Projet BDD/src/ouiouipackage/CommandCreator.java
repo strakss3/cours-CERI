@@ -5,5 +5,5 @@ import java.util.Scanner;
 
 @FunctionalInterface
 interface CommandCreator {
-	void run(Scanner scan) throws SQLException;
+	void run() throws SQLException;
 }

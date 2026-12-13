@@ -67,17 +67,14 @@ public class Adherant implements IData {
 
 	@Override
 	public String getValues() {
-		return "DEFAULT," + str(nom) + "," + str(prenom) + "," + str(adresse) + "," + str(email) + ","
-				+ str(rib) + "," + idFormule + "," + date(dateInscription) + "," + date(dateDesinscription) + ","
-				+ date(dateModifFormule);
+		return "DEFAULT," + format(nom) + "," + format(prenom) + "," + format(adresse) + "," + format(email) + ","
+				+ format(rib) + "," + idFormule + "," + format(dateInscription) + "," + format(dateDesinscription) + ","
+				+ format(dateModifFormule);
 	}
 
-	private static String str(String s) {
-		return s == null ? "NULL" : "'" + s.replace("'", "''") + "'";
-	}
-
-	private static String date(LocalDate d) {
-		return d == null ? "NULL" : "'" + d + "'";
+	private static String format(Object o) {
+		if(o == null) return "NULL";
+		else return "'" + o + "'";
 	}
 
 	@Override
