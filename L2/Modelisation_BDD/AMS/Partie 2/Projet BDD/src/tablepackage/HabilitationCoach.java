@@ -1,42 +1,35 @@
 package tablepackage;
 
 import java.util.HashMap;
-
-import data.IData;
-import data.fieldType;
+import data.*;
 
 public class HabilitationCoach implements IData {
 
 	private String values;
 	private HashMap<String, fieldType> map;
 	
-	private int idCoach;
+	private String idCoach;
 	private String habilitation;
 	
 	
-	
-	public HabilitationCoach(int idCoach, String habilitation) {
+	public HabilitationCoach(String idCoach, String habilitation) {
 		this.idCoach = idCoach;
 		this.habilitation = habilitation;
 		this.map = new HashMap<>();
+		this.values = Formating.format(idCoach) + "," + Formating.format(habilitation);
 		getStruct();
 	}
 
 	@Override
 	public void getStruct() {
-		map.put("id_coach", fieldType.INT4);
+		map.put("id_coach", fieldType.VARCHAR);
 		map.put("habilitation", fieldType.VARCHAR);
 		values = getValues();
 	}
 
 	@Override
 	public String getValues() {
-		return format(idCoach) + "," + format(habilitation);
-	}
-
-	private static String format(Object o) {
-		if(o == null) return "NULL";
-		else return "'" + o + "'";
+		return values;
 	}
 	
 	@Override
@@ -46,17 +39,14 @@ public class HabilitationCoach implements IData {
 
 	@Override
 	public boolean check(HashMap<String, fieldType> tableStruct) {
-		if (map.isEmpty()) {
-			getStruct();
-		}
 		return map.equals(tableStruct);
 	}
 
-	public int getIdCoach() {
+	public String getIdCoach() {
 		return idCoach;
 	}
 
-	public void setIdCoach(int idCoach) {
+	public void setIdCoach(String idCoach) {
 		this.idCoach = idCoach;
 	}
 

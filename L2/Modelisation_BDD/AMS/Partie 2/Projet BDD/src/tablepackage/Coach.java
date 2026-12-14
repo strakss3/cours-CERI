@@ -1,43 +1,36 @@
 package tablepackage;
 
 import java.util.HashMap;
-
-import data.IData;
-import data.fieldType;
+import data.*;
 
 public class Coach implements IData {
 
 	private String values;
 	private HashMap<String, fieldType> map;
 	
-	private int idCoach;
+	private String idCoach;
 	private String nom;
 	private String prenom;
 		
-	public Coach(int idCoach, String nom, String prenom) {
+	public Coach(String idCoach, String nom, String prenom) {
 		this.idCoach = idCoach;
 		this.nom = nom;
 		this.prenom = prenom;
 		this.map = new HashMap<>();
+		this.values = Formating.format(this.idCoach)+ "," + Formating.format(nom) + "," + Formating.format(prenom);		
 		getStruct();
 	}
 
 	@Override
 	public void getStruct() {
-		map.put("id_coach", fieldType.INT4);
+		map.put("id_coach", fieldType.VARCHAR);
 		map.put("nom", fieldType.VARCHAR);
 		map.put("prenom", fieldType.VARCHAR);
-		values = getValues();
 	}
 
 	@Override
 	public String getValues() {
-		return "DEFAULT," + format(nom) + "," + format(prenom);
-	}
-
-	private static String format(Object o) {
-		if(o == null) return "NULL";
-		else return "'" + o + "'";
+		return values;
 	}
 
 	@Override
@@ -47,9 +40,6 @@ public class Coach implements IData {
 
 	@Override
 	public boolean check(HashMap<String, fieldType> tableStruct) {
-		if(map.isEmpty()) {
-			getStruct();
-		}
 		return map.equals(tableStruct);
 	}
 
@@ -58,11 +48,11 @@ public class Coach implements IData {
 		return "Coach [idCoach=" + idCoach + ", nom=" + nom + ", prenom=" + prenom + "]";
 	}
 
-	public int getIdCoach() {
+	public String getIdCoach() {
 		return idCoach;
 	}
 
-	public void setIdCoach(int idCoach) {
+	public void setIdCoach(String idCoach) {
 		this.idCoach = idCoach;
 	}
 

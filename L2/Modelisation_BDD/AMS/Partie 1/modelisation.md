@@ -206,6 +206,7 @@ erDiagram
         int id_adherant PK, FK
     }
     Adherant ||--o{ Reservation_cours : ""
+    Cours ||--o{ Reservation_cours : ""
 
     Historique_achat {
         int id_hist_achat PK
@@ -293,7 +294,7 @@ erDiagram
     }
 
     Historique_article_location {
-        int id_hist_locat PK
+        int id_hist_locat PK, FK
         int id_article_locat PK, FK
     }
     Article_location ||--o{ Historique_article_location : ""

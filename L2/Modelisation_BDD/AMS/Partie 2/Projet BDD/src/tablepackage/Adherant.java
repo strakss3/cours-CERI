@@ -2,8 +2,6 @@ package tablepackage;
 
 import java.time.LocalDate;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
-
 import data.*;
 
 public class Adherant implements IData {
@@ -34,7 +32,10 @@ public class Adherant implements IData {
 		this.dateDesinscription = dateDesinscription;
 		this.dateModifFormule = dateModifFormule;
 		this.map = new HashMap<>();
-		getStruct();
+		this.values = "DEFAULT," + Formating.format(nom) + "," + Formating.format(prenom) + "," + Formating.format(adresse) + "," + Formating.format(email) + ","
+				+ Formating.format(rib) + "," + idFormule + "," + Formating.format(dateInscription) + "," + Formating.format(dateDesinscription) + ","
+				+ Formating.format(dateModifFormule);
+		this.getStruct();
 	}
 
 	@Override
@@ -49,7 +50,6 @@ public class Adherant implements IData {
 		map.put("date_insciptn", fieldType.DATE);
 		map.put("date_desinscription", fieldType.DATE);
 		map.put("date_modif_formule", fieldType.DATE);
-		values = getValues();
 	}
 
 	@Override
@@ -59,22 +59,12 @@ public class Adherant implements IData {
 
 	@Override
 	public boolean check(HashMap<String, fieldType> tableStruct) {
-		if (map.isEmpty()) {
-			getStruct();
-		}
 		return map.equals(tableStruct);
 	}
 
 	@Override
 	public String getValues() {
-		return "DEFAULT," + format(nom) + "," + format(prenom) + "," + format(adresse) + "," + format(email) + ","
-				+ format(rib) + "," + idFormule + "," + format(dateInscription) + "," + format(dateDesinscription) + ","
-				+ format(dateModifFormule);
-	}
-
-	private static String format(Object o) {
-		if(o == null) return "NULL";
-		else return "'" + o + "'";
+		return values;
 	}
 
 	@Override

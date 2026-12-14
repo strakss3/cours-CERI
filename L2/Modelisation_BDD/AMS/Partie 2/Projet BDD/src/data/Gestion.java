@@ -1,9 +1,7 @@
-package ouiouipackage;
+package data;
 
 import java.sql.SQLException;
 import java.util.HashMap;
-
-import data.*;
 
 public class Gestion {
 
@@ -20,6 +18,14 @@ public class Gestion {
 	}
 	
 	public void insert(IData data, String table) {
+		
+	}
+	
+	public String permetDavoirLeResultatViaUnSelect(String query) throws SQLException {
+		return null;
+	}
+	
+	public void permetDeFaireUnSelectSpecifique(String query) throws SQLException {
 		
 	}
 }
