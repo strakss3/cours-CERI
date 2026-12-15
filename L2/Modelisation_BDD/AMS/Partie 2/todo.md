@@ -30,3 +30,15 @@
 - Login
 
 - Reservation_cours
+
+```sql
+SELECT *
+FROM Article_location a
+WHERE NOT EXISTS (
+    SELECT *
+    FROM Historique_article_location hal
+    NATURAL JOIN Historique_location hl
+    WHERE hal.id_article_locat = a.id_article_locat
+    AND hl.date_rendu IS NULL
+);
+```

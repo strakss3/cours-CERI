@@ -31,7 +31,20 @@ public class Command {
 	}
 
 	static void help() {
-		System.out.println("help");
+		System.out.println("Commandes disponibles...");
+		System.out.println("HELP");
+		System.out.println("CREATE CUSTOMER");
+		System.out.println("CREATE COACH");
+		System.out.println("CREATE SESSION");
+		System.out.println("CHECK CUSTOMER");
+		System.out.println("CHECK COACH");
+		System.out.println("CHECK SESSION");
+		System.out.println("BOOK SESSION");
+		System.out.println("CANCEL SESSION");
+		System.out.println("LOAN");
+		System.out.println("RETURN");
+		System.out.println("QUIT");
+		System.out.println();
 	}
 
 	static void createCustomer() throws SQLException, NumberFormatException {
@@ -118,7 +131,7 @@ public class Command {
 		checkSession();
 		System.out.print("Id du cours: ");
 		int idSession = Integer.parseInt(Main.SCAN.nextLine());
-		checkSession();
+		checkCustomer();
 		System.out.print("Id de l'adhérant:");
 		int idCustomer = Integer.parseInt(Main.SCAN.nextLine());
 
@@ -147,11 +160,68 @@ public class Command {
 	}
 
 	static void loanArticle() throws SQLException {
-		System.out.println("loanArticle");
+		System.out.println("Articles disponible:");
+		String sql = "SELECT * "
+				+ "FROM Article_location a "
+				+ "WHERE NOT EXISTS ("
+				+ "SELECT * "
+				+ "FROM Historique_article_location hal"
+				+ "NATURAL JOIN Historique_location hl"
+				+ "WHERE hal.id_article_locat = a.id_article_locat"
+				+ "AND hl.date_rendu IS NULL);";
+		Main.GESTION.permetDeFaireUnSelectSpecifique(sql);
+		System.out.println("Id de l'article:");
+		int idArticle = Integer.parseInt(Main.SCAN.nextLine());
+		checkCustomer();
+		System.out.print("Id de l'adhérant:");
+		int idCustomer = Integer.parseInt(Main.SCAN.nextLine());
+		
+		sql = "SELECT MAX(id_hist_locat) "
+				+ "FROM Historique_location "
+				+ "WHERE date_location = "
+				+ Formating.format(LocalDate.now())
+				+ "AND date_rendu IS NULL;";
+		HistoriqueLocation newEntry1 = new HistoriqueLocation(0, idCustomer, LocalDate.now(), null);
+		Main.GESTION.insert(newEntry1, "Historique_location");
+		int idHistLocat = Integer.parseInt(Main.GESTION.permetDavoirLeResultatViaUnSelect(sql));
+		HistoriqueArticleLocation newEntry2 = new HistoriqueArticleLocation(idHistLocat, idArticle);
+		Main.GESTION.insert(newEntry2, "Historique_article_location");
+		System.out.println("Article loué");
 	}
 
 	static void returnArticle() throws SQLException {
-		System.out.println("returnArticle");
+		checkCustomer();
+		System.out.print("Id de l'adhérant:");
+		int idCustomer = Integer.parseInt(Main.SCAN.nextLine());
+		String sql = "SELECT a.*"
+				+ "FROM Article_location a"
+				+ "JOIN Historique_article_location hal"
+				+ "    ON a.id_article_locat = hal.id_article_locat"
+				+ "JOIN Historique_location hl"
+				+ "    ON hal.id_hist_locat = hl.id_hist_locat"
+				+ "WHERE hl.date_rendu IS NULL"
+				+ "AND hl.id_adherant = "
+				+ Formating.format(idCustomer) + ";";	
+		System.out.println("Articles loué de l'adhérant:");
+		Main.GESTION.permetDeFaireUnSelectSpecifique(sql);
+		System.out.print("Id de l'article:");
+		int idArticle= Integer.parseInt(Main.SCAN.nextLine());
+		
+		sql = "UPDATE Historique_location hl"
+				+ " SET date_rendu = "
+				+ Formating.format(LocalDate.now())
+				+ " WHERE hl.id_adherant = "
+				+ Formating.format(idCustomer)
+				+ " AND hl.date_rendu IS NULL"
+				+ "AND EXISTS ("
+				+ "    SELECT 1"
+				+ "    FROM Historique_article_location hal"
+				+ "    WHERE hal.id_hist_locat = hl.id_hist_locat"
+				+ "    AND hal.id_article_locat = "
+				+ Formating.format(idArticle)
+				+ ");";
+		Main.GESTION.execute(sql);
+		System.out.println("Article rendu");
 	}
 
 	static void quit() {
