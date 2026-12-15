@@ -31,15 +31,12 @@ public class Adherant implements IData {
 		this.dateInscription = dateInscription;
 		this.dateDesinscription = dateDesinscription;
 		this.dateModifFormule = dateModifFormule;
-		this.map = new HashMap<>();
-		this.values = "DEFAULT," + Formating.format(nom) + "," + Formating.format(prenom) + "," + Formating.format(adresse) + "," + Formating.format(email) + ","
-				+ Formating.format(rib) + "," + idFormule + "," + Formating.format(dateInscription) + "," + Formating.format(dateDesinscription) + ","
-				+ Formating.format(dateModifFormule);
 		this.getStruct();
 	}
 
 	@Override
 	public void getStruct() {
+		map = new HashMap<>();
 		map.put("id_adherant", fieldType.INT4);
 		map.put("nom", fieldType.VARCHAR);
 		map.put("prenom", fieldType.VARCHAR);
@@ -50,6 +47,16 @@ public class Adherant implements IData {
 		map.put("date_insciptn", fieldType.DATE);
 		map.put("date_desinscription", fieldType.DATE);
 		map.put("date_modif_formule", fieldType.DATE);
+		values = "DEFAULT,"
+				+ Formating.format(nom) + "," 
+				+ Formating.format(prenom) + "," 
+				+ Formating.format(adresse) + "," 
+				+ Formating.format(email) + ","
+				+ Formating.format(rib) + "," 
+				+ Formating.format(idFormule) + "," 
+				+ Formating.format(dateInscription) + "," 
+				+ Formating.format(dateDesinscription) + ","
+				+ Formating.format(dateModifFormule);
 	}
 
 	@Override

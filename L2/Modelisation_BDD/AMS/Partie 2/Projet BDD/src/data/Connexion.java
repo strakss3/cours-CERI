@@ -1,47 +1,18 @@
 package data;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
-import java.util.Scanner;
+import java.sql.SQLException;
 
 public class Connexion {
-
-	static String URL = "jdbc:postgresql://pedago.univ-avignon.fr:5432/etd";
-	static String USER = "uapv2601474";
-	static String PASSWORD = "kw0gYO";
-	static Scanner SCAN;
-	static Connection CONN;
-	static Gestion GESTION;
-	static boolean RUNNING;
 	
-	public static void main(String[] args) {
-		
-		try {
-			Class.forName("org.postgresql.Driver");
-			CONN = DriverManager.getConnection(URL, USER, PASSWORD);
-			SCAN = new Scanner(System.in);
-			GESTION = new Gestion();
-			RUNNING = true;
-			Command.generateHashMap();
-			String input;
-			
-			while(RUNNING) {
-				try {
-					System.out.print(">");
-					input = SCAN.nextLine().trim().toUpperCase();
-					if(input.isEmpty()) continue;
-					CommandCreator command = Command.MAP_COMMAND.get(input);
-					if(command != null) command.run();
-					else throw new Exception("Commande inconnue. Essayer HELP...");
-				}
-				catch(Exception e) {
-					System.err.println(e.getMessage());
-				}
-			}
-			CONN.close();
-			SCAN.close();			
-		}
-		catch(Exception e) {
-			e.printStackTrace();
-		}
+	Connection conn;
+
+	public Connexion() throws ClassNotFoundException, SQLException {
+		String url = "jdbc:postgresql://pedago.univ-avignon.fr:5432/etd";
+		String user = "uapv2601474";
+		String password= "kw0gYO";
+		Class.forName("org.postgresql.Driver");
+		conn = DriverManager.getConnection(url, user, password);
 	}
 }

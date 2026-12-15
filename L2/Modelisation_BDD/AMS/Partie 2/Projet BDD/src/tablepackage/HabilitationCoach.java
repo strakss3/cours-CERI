@@ -11,20 +11,19 @@ public class HabilitationCoach implements IData {
 	private String idCoach;
 	private String habilitation;
 	
-	
 	public HabilitationCoach(String idCoach, String habilitation) {
 		this.idCoach = idCoach;
 		this.habilitation = habilitation;
-		this.map = new HashMap<>();
-		this.values = Formating.format(idCoach) + "," + Formating.format(habilitation);
 		getStruct();
 	}
 
 	@Override
 	public void getStruct() {
+		this.map = new HashMap<>();
 		map.put("id_coach", fieldType.VARCHAR);
 		map.put("habilitation", fieldType.VARCHAR);
-		values = getValues();
+		this.values = Formating.format(idCoach) + "," 
+				+ Formating.format(habilitation);
 	}
 
 	@Override
@@ -32,6 +31,11 @@ public class HabilitationCoach implements IData {
 		return values;
 	}
 	
+	@Override
+	public String toString() {
+		return "HabilitationCoach [idCoach=" + idCoach + ", habilitation=" + habilitation + "]";
+	}
+
 	@Override
 	public HashMap<String, fieldType> getMap() {
 		return map;

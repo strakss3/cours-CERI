@@ -16,16 +16,18 @@ public class Coach implements IData {
 		this.idCoach = idCoach;
 		this.nom = nom;
 		this.prenom = prenom;
-		this.map = new HashMap<>();
-		this.values = Formating.format(this.idCoach)+ "," + Formating.format(nom) + "," + Formating.format(prenom);		
 		getStruct();
 	}
 
 	@Override
 	public void getStruct() {
+		this.map = new HashMap<>();
 		map.put("id_coach", fieldType.VARCHAR);
 		map.put("nom", fieldType.VARCHAR);
 		map.put("prenom", fieldType.VARCHAR);
+		this.values = Formating.format(idCoach) + "," 
+				+ Formating.format(nom) + ","
+				+ Formating.format(prenom);
 	}
 
 	@Override

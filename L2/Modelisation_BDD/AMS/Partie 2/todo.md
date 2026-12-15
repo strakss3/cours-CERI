@@ -19,12 +19,14 @@
 - Display dans le terminal le résultat d'un SELECT 
 
 ### Classes en lien avec les tables :
-- Login
+- Acces
 - Adherant
-- Coach
-- Habilitation_coach
-- Cours
-- Reservation_cours
 - Article_location
+- Coach
+- Cours
+- Habilitation_coach
 - Historique_article_location
 - Historique_location
+- Login
+
+- Reservation_cours
