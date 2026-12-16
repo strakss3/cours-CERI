@@ -69,7 +69,7 @@ public class Acces implements IData {
 		this.map = new HashMap<>();
 		map.put("type_acces", fieldType.VARCHAR);
 		map.put("fiche_adherant", fieldType.INT4);
-		map.put("coordonnées_bancaires", fieldType.INT4);
+		map.put("coordonnees_bancaires", fieldType.INT4);
 		map.put("logins_coachs_acceuils", fieldType.INT4);
 		map.put("historique_cours", fieldType.INT4);
 		map.put("changement_formule", fieldType.INT4);
@@ -85,7 +85,7 @@ public class Acces implements IData {
 		map.put("salles_espaces", fieldType.INT4);
 		map.put("catalogue_articles", fieldType.INT4);
 		map.put("stock_articles", fieldType.INT4);
-		map.put("historique_achats_prêts", fieldType.INT4);
+		map.put("historique_achats_prets", fieldType.INT4);
 		map.put("retours_articles", fieldType.INT4);
 		map.put("factures", fieldType.INT4);
 		this.values = Formating.format(typeAcces) + "," 

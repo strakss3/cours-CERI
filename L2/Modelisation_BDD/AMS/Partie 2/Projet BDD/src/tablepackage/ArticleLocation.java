@@ -26,7 +26,7 @@ public class ArticleLocation implements IData {
 		map = new HashMap<>();
 		map.put("id_article_locat", fieldType.INT4);
 		map.put("nom", fieldType.VARCHAR);
-		map.put("prix", fieldType.INT4);
+		map.put("prix", fieldType.NUMERIC);
 		map.put("etat", fieldType.VARCHAR);
 		values = "DEFAULT,"
 				+ Formating.format(nom) + ","

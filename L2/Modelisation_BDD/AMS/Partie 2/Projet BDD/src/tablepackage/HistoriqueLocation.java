@@ -30,8 +30,8 @@ public class HistoriqueLocation implements IData {
 		map = new HashMap<>();
 		map.put("id_hist_locat", fieldType.INT4);
 		map.put("id_adherant", fieldType.INT4);
-		map.put("date_location", fieldType.VARCHAR);
-		map.put("date_rendu", fieldType.VARCHAR);
+		map.put("date_location", fieldType.DATE);
+		map.put("date_rendu", fieldType.DATE);
 		values = "DEFAULT,"
 				+ Formating.format(idAdherant) + ","
 				+ Formating.format(dateLocation) + ","

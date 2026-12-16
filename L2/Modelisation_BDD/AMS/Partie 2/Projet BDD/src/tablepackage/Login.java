@@ -25,8 +25,7 @@ public class Login implements IData {
 		map.put("identifiant", fieldType.VARCHAR);
 		map.put("password", fieldType.VARCHAR);
 		map.put("type_acces", fieldType.VARCHAR);
-		this.values = "DEFAULT,"
-				+ Formating.format(identifiant) + ","
+		this.values = Formating.format(identifiant) + ","
 				+ Formating.format(password) + ","
 				+ Formating.format(typeAcces);
 	}
@@ -68,5 +67,4 @@ public class Login implements IData {
 	public void settype_acces(String e) {
 		this.typeAcces = e;
 	}
-
 }

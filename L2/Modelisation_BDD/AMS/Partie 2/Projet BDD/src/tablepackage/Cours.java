@@ -40,7 +40,7 @@ public class Cours implements IData {
         map.put("id_coach", fieldType.VARCHAR);
         map.put("id_salle", fieldType.INT4);
         map.put("capacite", fieldType.INT4);
-        map.put("prix", fieldType.INT4);
+        map.put("prix", fieldType.NUMERIC);
         this.values = "DEFAULT,"
         		+ Formating.format(typeCours) + ","
         		+ Formating.format(date) + ","
