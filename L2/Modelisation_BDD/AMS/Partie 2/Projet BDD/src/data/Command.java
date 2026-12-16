@@ -62,10 +62,7 @@ public class Command {
 	static void struct() throws SQLException {
 		System.out.println("Nom de la table:");
 		String tableName = Main.SCAN.nextLine();
-		HashMap<String, fieldType> structTable = Main.GESTION.structTable(tableName, true);
-		for(String key : structTable.keySet()) {
-			System.out.println(key + " -> " + structTable.get(key));
-		}
+		Main.GESTION.structTable(tableName, true);
 	}
 		
 	static void createCustomer() throws SQLException, NumberFormatException {
