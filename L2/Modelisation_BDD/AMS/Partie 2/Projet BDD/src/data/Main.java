@@ -3,13 +3,31 @@ package data;
 import java.sql.SQLException;
 import java.util.Scanner;
 
+/** classe principale
+ * 
+ */
 public class Main {
 
+	/** Entrée utilisateur
+	 * 
+	 */
 	static Scanner SCAN;
+	/** connexion a la base de donnes
+	 * 
+	 */
 	static Connexion CONN;
+	/** variable permettant d'executer des requêtes sql
+	 * 
+	 */
 	static Gestion GESTION;
+	/** Gère la boucle principale du programme
+	 * 
+	 */
 	static boolean RUNNING;
 	
+	/** point d'entree du projet
+	 * @param args arguments du programme
+	 */
 	public static void main(String[] args) {
 		
 		try {

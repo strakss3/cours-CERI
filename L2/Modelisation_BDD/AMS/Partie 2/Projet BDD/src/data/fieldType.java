@@ -1,5 +1,8 @@
 package data;
 
+/** Représente les types de données sql utilisés dans les tables 
+ * 
+ */
 public enum fieldType {
 	NUMERIC,
 	VARCHAR,
