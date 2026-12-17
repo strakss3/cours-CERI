@@ -1,5 +1,6 @@
 package data;
 
+import java.sql.SQLException;
 import java.util.Scanner;
 
 public class Main {
@@ -12,9 +13,9 @@ public class Main {
 	public static void main(String[] args) {
 		
 		try {
-			CONN = new Connexion();
 			SCAN = new Scanner(System.in);
-			GESTION = new Gestion();
+			CONN = Connexion.getInstance();
+			GESTION = Gestion.getInstance();
 			RUNNING = true;
 			Command.generateHashMap();
 			String input;
@@ -35,7 +36,10 @@ public class Main {
 			CONN.conn.close();
 			SCAN.close();
 		}
-		catch(Exception e) {
+		catch(ClassNotFoundException e) {
+			e.printStackTrace();
+		}
+		catch(SQLException e) {
 			e.printStackTrace();
 		}
 	}

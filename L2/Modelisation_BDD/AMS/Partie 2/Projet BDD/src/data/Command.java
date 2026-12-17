@@ -14,8 +14,6 @@ public class Command {
 
 	static HashMap<String, CommandCreator> MAP_COMMAND;
 
-	static final int DELAI_ANNULATION_HEURES = 2;
-
 	static void generateHashMap() throws SQLException {
 		MAP_COMMAND = new HashMap<String, CommandCreator>();
 		MAP_COMMAND.put("HELP", Command::help);
@@ -47,8 +45,8 @@ public class Command {
 		System.out.println("CHECK SESSION");
 		System.out.println("BOOK SESSION");
 		System.out.println("CANCEL SESSION");
-		System.out.println("LOAN");
-		System.out.println("RETURN");
+		System.out.println("LOAN ARTICLE");
+		System.out.println("RETURN ARTICLE");
 		System.out.println("QUIT");
 		System.out.println();
 	}
@@ -56,13 +54,17 @@ public class Command {
 	static void displayTable() throws SQLException {
 		System.out.println("Nom de la table:");
 		String tableName = Main.SCAN.nextLine();
+		System.out.println();
 		Main.GESTION.displayTable(tableName);
+		System.out.println();
 	}
 	
 	static void struct() throws SQLException {
 		System.out.println("Nom de la table:");
 		String tableName = Main.SCAN.nextLine();
+		System.out.println();
 		Main.GESTION.structTable(tableName, true);
+		System.out.println();
 	}
 		
 	static void createCustomer() throws SQLException, NumberFormatException {
@@ -76,8 +78,10 @@ public class Command {
 		String email = Main.SCAN.nextLine();
 		System.out.print("RIB: ");
 		String rib = Main.SCAN.nextLine();
+		System.out.println();
 		System.out.println("Liste des formules:");
 		Main.GESTION.displayTable("Formule");
+		System.out.println();
 		System.out.print("Formule: ");
 		int formule = Integer.parseInt(Main.SCAN.nextLine());
 		System.out.print("Mot de passe: ");
@@ -96,8 +100,10 @@ public class Command {
 		System.out.print("Prenom: ");
 		String lastName = Main.SCAN.nextLine();
 		String idCoach = name + "." + lastName;
+		System.out.println();
 		System.out.println("Liste des habilitations déjà existantes:");
-		Main.GESTION.permetDeFaireUnSelectSpecifique("SELECT DISTINCT habilitation FROM Habilitation_coach ORDER BY habilitation;");
+		Main.GESTION.customSelectQuery("SELECT DISTINCT habilitation FROM Habilitation_coach ORDER BY habilitation;");
+		System.out.println();
 		System.out.print("Habilitations (séparées par des virgules): ");
 		String[] habilitationArray = Main.SCAN.nextLine().split(",");
 		System.out.print("Mot de passe: ");
@@ -146,11 +152,15 @@ public class Command {
 	}
 
 	static void bookSession() throws SQLException {
+		System.out.println();
 		checkSession();
+		System.out.println();
 		System.out.print("Id du cours: ");
 		int idSession = Integer.parseInt(Main.SCAN.nextLine());
+		System.out.println();
 		checkCustomer();
-		System.out.print("Id de l'adhérant:");
+		System.out.println();
+		System.out.print("Id de l'adhérant: ");
 		int idCustomer = Integer.parseInt(Main.SCAN.nextLine());
 
 		if (Main.GESTION.selectInt("SELECT COUNT(*) FROM Cours WHERE id_cours = " + idSession + ";") == 0) {
@@ -182,17 +192,21 @@ public class Command {
 	static void checkSession() throws SQLException {
 		System.out.print("Date: ");
 		String date = Main.SCAN.nextLine();
-
+		System.out.println();
 		String sql = "SELECT * FROM Cours WHERE date = " + Formating.format(date) + ";";
-		Main.GESTION.permetDeFaireUnSelectSpecifique(sql);
+		Main.GESTION.customSelectQuery(sql);
 	}
 
 	static void cancelSession() throws SQLException {
+		System.out.println();
 		checkSession();
+		System.out.println();
 		System.out.print("Id du cours: ");
 		int idSession = Integer.parseInt(Main.SCAN.nextLine());
+		System.out.println();
 		checkCustomer();
-		System.out.print("Id de l'adhérant:");
+		System.out.println();
+		System.out.print("Id de l'adhérant: ");
 		int idCustomer = Integer.parseInt(Main.SCAN.nextLine());
 
 		if (Main.GESTION.selectInt("SELECT COUNT(*) FROM Reservation_cours WHERE id_cours = " + idSession
@@ -219,10 +233,12 @@ public class Command {
 				+ "NATURAL JOIN Historique_location hl "
 				+ "WHERE hal.id_article_locat = a.id_article_locat "
 				+ "AND hl.date_rendu IS NULL);";
-		Main.GESTION.permetDeFaireUnSelectSpecifique(sql);
+		Main.GESTION.customSelectQuery(sql);
 		System.out.println("Id de l'article:");
 		int idArticle = Integer.parseInt(Main.SCAN.nextLine());
+		System.out.println();
 		checkCustomer();
+		System.out.println();
 		System.out.print("Id de l'adhérant:");
 		int idCustomer = Integer.parseInt(Main.SCAN.nextLine());
 
@@ -248,14 +264,16 @@ public class Command {
 				+ "WHERE id_adherant = " + idCustomer + " "
 				+ "AND date_location = " + Formating.format(LocalDate.now()) + " "
 				+ "AND date_rendu IS NULL;";
-		int idHistLocat = Integer.parseInt(Main.GESTION.permetDavoirLeResultatViaUnSelect(sql));
+		int idHistLocat = Integer.parseInt(Main.GESTION.selectQueryFirstResult(sql));
 		HistoriqueArticleLocation newEntry2 = new HistoriqueArticleLocation(idHistLocat, idArticle);
 		Main.GESTION.insert(newEntry2, "Historique_article_location");
 		System.out.println("Article loué");
 	}
 
 	static void returnArticle() throws SQLException {
+		System.out.println();
 		checkCustomer();
+		System.out.println();
 		System.out.print("Id de l'adhérant:");
 		int idCustomer = Integer.parseInt(Main.SCAN.nextLine());
 		String sql = "SELECT a.* "
@@ -268,7 +286,8 @@ public class Command {
 				+ "AND hl.id_adherant = "
 				+ Formating.format(idCustomer) + ";";
 		System.out.println("Articles loué de l'adhérant:");
-		Main.GESTION.permetDeFaireUnSelectSpecifique(sql);
+		Main.GESTION.customSelectQuery(sql);
+		System.out.println();
 		System.out.print("Id de l'article:");
 		int idArticle = Integer.parseInt(Main.SCAN.nextLine());
 
